@@ -20,7 +20,7 @@ const projects: Project[] = [
     id: "01",
     title: "Rumkraf",
     category: "Architecture Studio · Web",
-    year: "2024",
+    year: "2026",
     tags: ["Figma", "Next.js", "CMS"],
     gradient: "linear-gradient(145deg, #16140f 0%, #232017 45%, #0c0b07 100%)",
     description:
@@ -32,7 +32,7 @@ const projects: Project[] = [
     id: "02",
     title: "Level Up",
     category: "Habit App · Mobile",
-    year: "2025",
+    year: "2026",
     tags: ["React", "Supabase", "Mobile"],
     gradient: "linear-gradient(145deg, #1c1604 0%, #2a2107 45%, #0c0a02 100%)",
     description: "Mobile-first habit builder — every legend started at Level 1.",
@@ -43,7 +43,7 @@ const projects: Project[] = [
     id: "03",
     title: "Alprido",
     category: "Sales Tracker · PWA",
-    year: "2024",
+    year: "2025",
     tags: ["React", "PWA", "UI/UX"],
     gradient: "linear-gradient(145deg, #04121f 0%, #06283d 50%, #02101a 100%)",
     description:
@@ -55,7 +55,7 @@ const projects: Project[] = [
     id: "04",
     title: "Lot Quest",
     category: "Gamification Platform",
-    year: "2025",
+    year: "2026",
     tags: ["Next.js", "Supabase", "Cloudflare R2"],
     gradient: "linear-gradient(145deg, #190733 0%, #2e0a5e 45%, #100322 100%)",
     description:

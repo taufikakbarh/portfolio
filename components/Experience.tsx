@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 const experiences = [
   {
@@ -55,95 +55,168 @@ const experiences = [
 ];
 
 export default function Experience() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [maxX, setMaxX] = useState(0);
+  const [sectionHeight, setSectionHeight] = useState("100vh");
+
+  // Measure how far the track must travel horizontally
+  useEffect(() => {
+    const measure = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const distance = Math.max(0, track.scrollWidth - window.innerWidth + 48);
+      setMaxX(distance);
+      // Vertical scroll length ≈ horizontal distance + one viewport (pin duration)
+      setSectionHeight(`${distance + window.innerHeight}px`);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    // Re-measure once images/fonts settle
+    const t = setTimeout(measure, 400);
+    return () => {
+      window.removeEventListener("resize", measure);
+      clearTimeout(t);
+    };
+  }, []);
+
+  const pinRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(pinRef, { once: true, margin: "-15%" });
+
+  const { scrollYProgress } = useScroll({ target: sectionRef });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -maxX]);
+  const progress = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   return (
-    <section id="experience" ref={ref} className="py-24 md:py-36 relative">
+    <section
+      id="experience"
+      ref={sectionRef}
+      style={{ height: sectionHeight }}
+      className="relative"
+    >
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/8 to-transparent" />
 
-      {/* Background glow left */}
-      <div className="absolute left-0 top-1/3 w-[400px] h-[400px] rounded-full bg-purple-200/30 blur-[100px] pointer-events-none" />
+      {/* Pinned viewport */}
+      <div ref={pinRef} className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
+        {/* Soft background glow */}
+        <div className="absolute -left-20 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-purple-200/30 blur-[120px] pointer-events-none" />
 
-      <div className="max-w-8xl mx-auto px-6 md:px-12">
         {/* Header */}
-        <div className="mb-16 md:mb-20">
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.5 }}
-            className="font-mono text-[10px] tracking-[0.22em] text-black/40 uppercase block mb-4"
-          >
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="px-6 md:px-12 mb-10 md:mb-14 relative"
+        >
+          <span className="font-mono text-[10px] tracking-[0.22em] text-black/40 uppercase block mb-4">
             04 / Experience
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.1, duration: 0.6 }}
-            className="text-4xl md:text-5xl font-bold text-[#0a0a0a]"
-          >
-            10+ Years in the <span className="gradient-text">Field.</span>
-          </motion.h2>
-        </div>
-
-        {/* Timeline */}
-        <div className="relative">
-          {/* Vertical line */}
-          <motion.div
-            initial={{ scaleY: 0 }}
-            animate={isInView ? { scaleY: 1 } : {}}
-            transition={{ delay: 0.3, duration: 1, ease: "easeInOut" }}
-            className="absolute left-0 md:left-[220px] top-0 bottom-0 w-px bg-gradient-to-b from-purple-500/70 via-purple-300/40 to-transparent"
-            style={{ transformOrigin: "top" }}
-          />
-
-          <div className="space-y-0">
-            {experiences.map((exp, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ delay: 0.2 + i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex flex-col md:flex-row md:items-start gap-4 md:gap-0 pb-12 pl-6 md:pl-0"
+          </span>
+          <div className="flex items-end justify-between gap-6 flex-wrap">
+            <h2 className="text-4xl md:text-5xl font-bold text-[#0a0a0a]">
+              10+ Years in the <span className="gradient-text">Field.</span>
+            </h2>
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={isInView ? { opacity: 1 } : {}}
+              transition={{ delay: 0.5, duration: 0.6 }}
+              className="font-mono text-[11px] text-black/40 flex items-center gap-2 pb-1"
+            >
+              Scroll to explore
+              <motion.span
+                className="text-purple-500"
+                animate={{ x: [0, 4, 0] }}
+                transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
               >
-                {/* Date column (desktop) */}
-                <div className="hidden md:block w-[220px] pt-1 pr-10 shrink-0">
-                  <span className="font-mono text-xs text-black/40 whitespace-nowrap">
-                    {exp.period}
-                  </span>
-                </div>
+                →
+              </motion.span>
+            </motion.span>
+          </div>
+        </motion.div>
 
-                {/* Dot */}
-                <div
-                  className={`absolute left-[-4px] md:left-[216px] top-1.5 w-2.5 h-2.5 rounded-full border-2 z-10 ${
-                    exp.current
-                      ? "border-purple-600 bg-purple-600 shadow-[0_0_10px_rgba(147,51,234,0.5)]"
-                      : "border-black/25 bg-white"
+        {/* Horizontal track */}
+        <motion.div
+          ref={trackRef}
+          style={{ x }}
+          className="flex gap-5 md:gap-6 px-6 md:px-12 will-change-transform"
+        >
+          {experiences.map((exp, i) => (
+            <motion.article
+              key={i}
+              initial={{ opacity: 0, y: 48 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{
+                delay: 0.15 + i * 0.09,
+                duration: 0.65,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className={`relative shrink-0 w-[80vw] sm:w-[360px] lg:w-[400px] h-[400px] md:h-[440px] rounded-2xl p-7 md:p-9 flex flex-col justify-between overflow-hidden ${
+                exp.current
+                  ? "bg-[#0a0a0a] text-white"
+                  : "bg-white border border-black/10 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.25)]"
+              }`}
+            >
+              {/* Oversized index */}
+              <span
+                className={`absolute -top-2 right-4 font-bold leading-none select-none ${
+                  exp.current ? "text-white/[0.06]" : "text-black/[0.04]"
+                }`}
+                style={{ fontSize: "120px" }}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              {/* Top: period + current badge */}
+              <div className="relative flex items-center justify-between">
+                <span
+                  className={`font-mono text-xs ${exp.current ? "text-white/50" : "text-black/40"}`}
+                >
+                  {exp.period}
+                </span>
+                {exp.current && (
+                  <span className="font-mono text-[10px] text-amber-300 border border-amber-300/30 px-2 py-0.5 rounded-full flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                    Current
+                  </span>
+                )}
+              </div>
+
+              {/* Middle: role + company */}
+              <div className="relative">
+                <h3
+                  className={`text-2xl md:text-[28px] font-semibold leading-tight tracking-tight ${
+                    exp.current ? "text-white" : "text-[#0a0a0a]"
                   }`}
-                />
+                >
+                  {exp.role}
+                </h3>
+                <p
+                  className={`text-sm font-mono mt-2 ${
+                    exp.current ? "text-purple-300" : "text-purple-600/80"
+                  }`}
+                >
+                  {exp.company}
+                </p>
+              </div>
 
-                {/* Content */}
-                <div className="md:pl-10 flex-1 group">
-                  {/* Date (mobile) */}
-                  <span className="md:hidden font-mono text-xs text-black/40 block mb-1">
-                    {exp.period}
-                  </span>
+              {/* Bottom: description */}
+              <p
+                className={`relative text-sm leading-relaxed ${
+                  exp.current ? "text-white/55" : "text-black/50"
+                }`}
+              >
+                {exp.description}
+              </p>
+            </motion.article>
+          ))}
+        </motion.div>
 
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1.5">
-                    <h3 className="text-base font-semibold text-[#0a0a0a]">{exp.role}</h3>
-                    {exp.current && (
-                      <span className="font-mono text-[10px] text-purple-700 bg-purple-50 border border-purple-300 px-2 py-0.5 rounded-full">
-                        Current
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-purple-600/80 font-mono mb-3">{exp.company}</div>
-                  <p className="text-sm text-black/50 leading-relaxed max-w-xl">
-                    {exp.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
+        {/* Scroll progress bar */}
+        <div className="px-6 md:px-12 mt-10 md:mt-14 relative">
+          <div className="h-px w-full max-w-[240px] bg-black/10 relative overflow-hidden rounded-full">
+            <motion.div
+              style={{ width: progress }}
+              className="absolute inset-y-0 left-0 bg-purple-500"
+            />
           </div>
         </div>
       </div>
