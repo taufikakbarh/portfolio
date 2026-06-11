@@ -6,24 +6,24 @@ import { useRef } from "react";
 const services = [
   {
     num: "01",
-    title: "Frontend Development",
+    title: "Frontend Engineering",
     description:
-      "From React components to full Next.js applications — I build fast, accessible, and maintainable frontends.",
-    tags: ["React", "Next.js", "TypeScript", "Accessibility"],
+      "From React components to full Next.js apps — fast, accessible, and maintainable interfaces that hold up over time.",
+    tags: ["React", "Next.js", "TypeScript", "Tailwind"],
   },
   {
     num: "02",
-    title: "Frontend Architecture",
+    title: "Backend & Platform",
     description:
-      "Scalable systems, best practices, and codebases structured so teams can grow without chaos.",
-    tags: ["System Design", "Monorepos", "Standards", "DX"],
+      "APIs, data models, and integrations — Supabase, Firebase, and AWS wired into platforms built to scale.",
+    tags: ["Node.js", "Supabase", "REST APIs", "AWS"],
   },
   {
     num: "03",
-    title: "CMS & Platform Dev",
+    title: "Product Design",
     description:
-      "Custom CMS-driven platforms with complex workflows, content models, and integrations that scale.",
-    tags: ["Headless CMS", "Integrations", "Workflows", "APIs"],
+      "Figma to code — interfaces, design systems, and prototypes shaped with an engineer's eye for detail.",
+    tags: ["Figma", "UI/UX", "Design Systems", "Prototyping"],
   },
 ];
 

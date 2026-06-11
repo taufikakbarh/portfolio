@@ -40,9 +40,9 @@ export default function Navbar() {
         <div className="max-w-8xl mx-auto px-6 md:px-12 h-16 flex items-center justify-between">
           <a
             href="#"
-            className="font-mono text-sm tracking-widest text-black/80 hover:text-black transition-colors uppercase"
+            className="text-xl font-bold tracking-tight text-black/90 hover:text-black transition-colors leading-none"
           >
-            TAH
+            T<span className="italic text-purple-600">A</span>H
           </a>
 
           {/* Desktop nav */}

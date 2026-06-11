@@ -6,10 +6,12 @@
       "runtimeExecutable": "/usr/local/bin/node",
       "runtimeArgs": [
         "/Users/devfe/Documents/dev/portfolio-v2/node_modules/.bin/next",
-        "dev"
+        "dev",
+        "-p",
+        "6767"
       ],
-      "port": 3000,
-      "autoPort": true
+      "port": 6767,
+      "autoPort": false
     }
   ]
 }
