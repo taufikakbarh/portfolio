@@ -49,7 +49,7 @@ export default function Hero() {
 
       {/* Secondary soft halo — drifts slowly */}
       <div
-        className="absolute inset-0 pointer-events-none animate-glow-drift"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background: `
             radial-gradient(ellipse 55% 36% at 52% -6%,
@@ -91,7 +91,7 @@ export default function Hero() {
           variants={container}
           initial="hidden"
           animate={loading ? "hidden" : "show"}
-          className="mb-10 text-[clamp(46px,9.2vw,128px)] font-extrabold leading-[0.92] tracking-[-0.045em]"
+          className="mb-10 text-[clamp(30px,8.8vw,128px)] font-extrabold leading-[0.95] sm:leading-[0.92] tracking-[-0.045em]"
         >
           <motion.h1 variants={item} className="text-[#0a0a0a]">
             Building scalable

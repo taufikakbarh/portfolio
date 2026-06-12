@@ -142,6 +142,7 @@ export default function TechStack() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const stageInView = useInView(stageRef, { once: false });
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState<Cat | "all">("all");
 
@@ -159,13 +160,15 @@ export default function TechStack() {
   const visIndex = new Map(visible.map((s, i) => [s.name, i]));
   const N = visible.length;
 
-  const radius = Math.max(0, Math.min(size.w, size.h) / 2 - TILE / 2 - 10);
+  // Elliptical orbit — uses full stage height so tiles spread out on narrow screens
+  const rx = Math.max(0, size.w / 2 - TILE / 2 - 8);
+  const ry = Math.max(0, size.h / 2 - TILE / 2 - 8);
 
   const posFor = (name: string) => {
     const i = visIndex.get(name);
     if (i === undefined) return { x: 0, y: 0, shown: false };
     const ang = ((-90 + (i * 360) / N) * Math.PI) / 180;
-    return { x: radius * Math.cos(ang), y: radius * Math.sin(ang), shown: true };
+    return { x: rx * Math.cos(ang), y: ry * Math.sin(ang), shown: true };
   };
 
   const cx = size.w / 2;
@@ -268,7 +271,7 @@ export default function TechStack() {
           {/* center logo */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
             <motion.div
-              animate={{ y: [0, -6, 0] }}
+              animate={stageInView ? { y: [0, -6, 0] } : { y: 0 }}
               transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
               className="relative w-24 h-24 md:w-28 md:h-28 rounded-[1.6rem] flex items-center justify-center bg-purple-600 shadow-[0_18px_45px_-14px_rgba(124,58,237,0.5)]"
             >
@@ -308,7 +311,7 @@ export default function TechStack() {
               >
                 {/* gentle float */}
                 <motion.div
-                  animate={{ y: [0, i % 2 === 0 ? -7 : 7, 0] }}
+                  animate={stageInView ? { y: [0, i % 2 === 0 ? -7 : 7, 0] } : { y: 0 }}
                   transition={{
                     repeat: Infinity,
                     duration: 4 + (i % 4),

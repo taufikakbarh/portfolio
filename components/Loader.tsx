@@ -41,7 +41,7 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] bg-[#0a0a0a] flex flex-col justify-between p-6 md:p-12 overflow-hidden"
+      className="fixed inset-x-0 top-0 h-[100dvh] z-[100] bg-[#0a0a0a] flex flex-col p-6 md:p-12 overflow-hidden"
       initial={{ y: 0 }}
       animate={exit ? { y: "-100%" } : { y: 0 }}
       transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
@@ -65,25 +65,18 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
         </span>
       </motion.div>
 
-      {/* Center status word */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: exit ? 0 : 1 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="relative self-center"
-      >
-        <span className="font-mono text-[11px] tracking-[0.3em] text-white/30 uppercase">
-          {count < 40 ? "Loading" : count < 80 ? "Almost there" : "Welcome"}
-        </span>
-      </motion.div>
-
-      {/* Bottom block */}
+      {/* Bottom block — grouped + anchored to the bottom */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: exit ? 0 : 1, y: 0 }}
         transition={{ duration: 0.5, delay: exit ? 0 : 0.25 }}
-        className="relative"
+        className="relative mt-auto"
       >
+        {/* status word */}
+        <span className="block font-mono text-[11px] tracking-[0.3em] text-white/30 uppercase mb-5">
+          {count < 40 ? "Loading" : count < 80 ? "Almost there" : "Welcome"}
+        </span>
+
         {/* progress line */}
         <div className="h-px w-full bg-white/12 mb-6 overflow-hidden">
           <div
@@ -92,23 +85,23 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
           />
         </div>
 
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <div className="text-white text-lg md:text-2xl font-semibold tracking-tight leading-none">
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-white text-base sm:text-lg md:text-2xl font-semibold tracking-tight leading-tight">
               Taufik Akbar Hidayat
             </div>
-            <div className="font-mono text-[11px] text-white/40 mt-2">
+            <div className="font-mono text-[10px] sm:text-[11px] text-white/40 mt-1.5 sm:mt-2">
               Senior Frontend Engineer
             </div>
           </div>
-          <div className="flex items-end leading-none">
+          <div className="flex items-end leading-none shrink-0">
             <span
               className="text-white font-bold tracking-tighter tabular-nums"
-              style={{ fontSize: "clamp(56px, 13vw, 168px)" }}
+              style={{ fontSize: "clamp(44px, 13vw, 168px)" }}
             >
               {count}
             </span>
-            <span className="text-white/50 font-mono text-base md:text-lg mb-3 md:mb-6 ml-1">
+            <span className="text-white/50 font-mono text-sm sm:text-base md:text-lg mb-2 sm:mb-3 md:mb-6 ml-1">
               %
             </span>
           </div>
