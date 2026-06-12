@@ -25,7 +25,18 @@ const I = {
     </svg>
   ),
   next: (
-    <span className="font-bold text-white text-lg tracking-tight">N</span>
+    <svg
+      viewBox="0 0 24 24"
+      className="w-7 h-7"
+      fill="none"
+      stroke="#fff"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 16.5V7.5L16 17" />
+      <path d="M15.5 7.5v5.5" />
+    </svg>
   ),
   ts: <span className="font-bold text-white text-sm">TS</span>,
   vue: (
@@ -34,7 +45,15 @@ const I = {
       <path d="M6 4h3l3 5 3-5h3L12 14Z" fill="#0b3b2e" opacity=".5" />
     </svg>
   ),
-  angular: <span className="font-bold text-white text-lg">A</span>,
+  angular: (
+    <svg viewBox="0 0 24 24" className="w-6 h-6">
+      <path d="M12 2.5 3.8 5.4l1.25 10.85L12 20l6.95-3.75L20.2 5.4 12 2.5Z" fill="#fff" />
+      <path
+        d="M12 5.6 7 16.4h1.9l1-2.5h4.2l1 2.5H17L12 5.6Zm0 2.9 1.45 3.5h-2.9L12 8.5Z"
+        fill="#DD0031"
+      />
+    </svg>
+  ),
   tailwind: (
     <svg viewBox="0 0 48 28" className="w-8 h-5">
       <path
