@@ -7,6 +7,8 @@ import { useRef } from "react";
 import type { Project } from "@/lib/projects";
 import SmoothScroll from "./SmoothScroll";
 import ClipReveal from "./ClipReveal";
+import Contact from "./Contact";
+import ProjectHeader from "./ProjectHeader";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -40,34 +42,11 @@ export default function ProjectDetail({
     <main className="bg-white min-h-screen">
       <SmoothScroll />
 
-      {/* ── Top bar ── */}
-      <header className="relative z-40">
-        <div className="max-w-8xl mx-auto px-6 md:px-12 h-16 flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-xl font-bold tracking-tight text-black/90 hover:text-black transition-colors leading-none"
-          >
-            T<span className="italic text-purple-600">A</span>H
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/#work"
-              className="text-sm text-black/50 hover:text-black transition-colors tracking-wide"
-            >
-              All Work
-            </Link>
-            <Link
-              href="/#contact"
-              className="text-sm border border-purple-600/50 text-purple-700 hover:bg-purple-600/10 px-4 py-1.5 rounded-full transition-all duration-200"
-            >
-              Contact
-            </Link>
-          </nav>
-        </div>
-      </header>
+      {/* ── Fixed top bar (matches home Navbar) ── */}
+      <ProjectHeader />
 
       {/* ── Title block ── */}
-      <section className="max-w-8xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-10 md:pb-14">
+      <section className="max-w-8xl mx-auto px-6 md:px-12 pt-28 md:pt-36 pb-10 md:pb-14">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -125,30 +104,33 @@ export default function ProjectDetail({
         </motion.p>
       </section>
 
-      {/* ── Cover image — clip reveal + parallax ── */}
+      {/* ── Cover image — clip-path reveal on mount (after the route curtain),
+          parallax on a separate inner layer. No will-change (iOS Safari won't
+          repaint a clip-path over a composited child). ── */}
       <div className="max-w-8xl mx-auto px-6 md:px-12">
-        <div
+        <motion.div
           ref={coverRef}
+          initial={reduce ? false : { clipPath: "inset(100% 0 0 0)" }}
+          animate={{ clipPath: "inset(0% 0 0 0)" }}
+          transition={{ duration: 1.1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="relative aspect-[16/10] md:aspect-[16/8] rounded-2xl md:rounded-3xl overflow-hidden"
           style={{ background: project.gradient }}
         >
-          <ClipReveal className="absolute inset-0 overflow-hidden" delay={0.5} duration={1.1}>
-            <motion.div
-              style={{ y: coverY }}
-              className="absolute inset-x-0 -top-[10%] h-[120%] will-change-transform"
-            >
-              <Image
-                src={project.image}
-                alt={`${project.title} — ${project.category}`}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-                style={{ objectPosition: project.objectPos ?? "center" }}
-              />
-            </motion.div>
-          </ClipReveal>
-        </div>
+          <motion.div
+            style={{ y: coverY }}
+            className="absolute inset-x-0 -top-[10%] h-[120%]"
+          >
+            <Image
+              src={project.image}
+              alt={`${project.title} — ${project.category}`}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+              style={{ objectPosition: project.objectPos ?? "center" }}
+            />
+          </motion.div>
+        </motion.div>
       </div>
 
       {/* ── Overview + meta ── */}
@@ -252,6 +234,8 @@ export default function ProjectDetail({
           </div>
         </section>
       </Link>
+
+      <Contact seamless />
     </main>
   );
 }

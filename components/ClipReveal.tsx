@@ -22,10 +22,10 @@ export default function ClipReveal({
   const reduce = useReducedMotion();
   return (
     <motion.div
-      initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      viewport={{ once: true, margin: "-12%" }}
-      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={reduce ? false : { clipPath: "inset(100% 0 0 0)" }}
+      whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+      viewport={{ once: true, margin: "-12% 0px" }}
+      transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
       {children}

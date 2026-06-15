@@ -2,28 +2,28 @@
 
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { session } from "@/lib/appReady";
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-
-// Persists across client-side navigations within the same page session, but
-// resets on a full reload — so the intro plays on every fresh load/refresh and
-// is skipped only when navigating back to home (where the route curtain covers).
-let introPlayed = false;
 
 export default function Loader({ onReveal }: { onReveal: () => void }) {
   const [count, setCount] = useState(0);
   const [exit, setExit] = useState(false);
   const [gone, setGone] = useState(false);
   const revealed = useRef(false);
+  // Captured at this Loader's first render (before any effects run): true only
+  // when the app had already mounted a route — i.e. we arrived here via
+  // client-side navigation, so the route curtain handles the transition and the
+  // intro should be skipped. False on a genuine first page load → play it.
+  const skipIntro = useRef(session.hasMounted);
 
   useEffect(() => {
-    // Skip the intro when returning to home via client-side nav (the route
-    // curtain hides the swap). Guard on `revealed` so a re-run after the reveal
-    // has started can never short-circuit the slide-up exit animation.
-    if (!revealed.current && introPlayed) {
-      revealed.current = true;
-      onReveal();
-      setGone(true);
+    if (skipIntro.current) {
+      if (!revealed.current) {
+        revealed.current = true;
+        onReveal();
+        setGone(true);
+      }
       return;
     }
 
@@ -41,7 +41,6 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
         setTimeout(() => {
           if (!revealed.current) {
             revealed.current = true;
-            introPlayed = true;
             onReveal(); // start the hero as the curtain lifts
             setExit(true);
           }

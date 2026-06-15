@@ -2,8 +2,9 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import Footer from "./Footer";
 
-export default function Contact() {
+export default function Contact({ seamless = false }: { seamless?: boolean }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
 
@@ -11,7 +12,11 @@ export default function Contact() {
     <section
       id="contact"
       ref={ref}
-      className="pt-24 md:pt-36 mt-10 relative overflow-hidden bg-[#0a0a0a] rounded-t-[2rem] md:rounded-t-[3rem]"
+      // `seamless` (detail pages) drops the rounded top + margin so it flows
+      // straight out of the dark "Next Project" block above it.
+      className={`pt-24 md:pt-36 relative overflow-hidden bg-[#0a0a0a] ${
+        seamless ? "" : "mt-10 rounded-t-[2rem] md:rounded-t-[3rem]"
+      }`}
     >
       {/* Upward glow behind wordmark */}
       <div
@@ -97,33 +102,7 @@ export default function Contact() {
       </div>
 
       {/* ── Oversized wordmark footer (Oxaley-style) ── */}
-      <div className="relative overflow-hidden border-t border-white/5">
-
-        {/* Footer meta row */}
-        <div className="max-w-8xl mx-auto px-6 md:px-12 pt-6 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="font-mono text-[11px] text-white/18">
-            © 2025 Taufik Akbar Hidayat. All rights reserved.
-          </span>
-          <span className="font-mono text-[11px] text-white/12">
-            Built with Next.js · Tailwind CSS · Framer Motion
-          </span>
-        </div>
-
-        {/* Giant wordmark — full name, bled off both edges as an accent */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="pb-0 overflow-hidden leading-none select-none flex justify-center"
-        >
-          <span
-            className="shrink-0 font-bold text-white/[0.06] hover:text-white/[0.09] transition-colors duration-500 leading-[0.8] tracking-tight whitespace-nowrap"
-            style={{ fontSize: "clamp(64px, 13.5vw, 240px)" }}
-          >
-            TAUFIK AKBAR HIDAYAT
-          </span>
-        </motion.div>
-      </div>
+      <Footer />
     </section>
   );
 }

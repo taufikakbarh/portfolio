@@ -3,18 +3,17 @@
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { useEffect } from "react";
-
-// Module-scoped so it survives React StrictMode's double-invoke in dev:
-// the curtain must NOT play on the very first page load (the home Loader
-// owns that intro) — only on subsequent client-side navigations.
-let hasLoaded = false;
+import { session } from "@/lib/appReady";
 
 export default function RouteTransition() {
   const pathname = usePathname();
-  const isFirst = !hasLoaded;
+  // The curtain must NOT play on the very first page load (the home Loader owns
+  // that intro) — only on subsequent client-side navigations. Shared with the
+  // Loader so it knows when it's reached via navigation vs a fresh load.
+  const isFirst = !session.hasMounted;
 
   useEffect(() => {
-    hasLoaded = true;
+    session.hasMounted = true;
   }, []);
 
   return (

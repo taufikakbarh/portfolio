@@ -101,17 +101,15 @@ function BentoCard({
       className="group relative min-h-[420px] md:min-h-[80vh] rounded-2xl overflow-hidden"
       style={{ background: project.gradient }}
     >
-      {/* Project mockup — clip-path reveal over the gradient, with parallax inside */}
+      {/* Project mockup — clip-path mask reveals the image; an oversized inner
+          layer carries the parallax. No will-change: iOS Safari won't repaint a
+          clip-path over a composited child, leaving it stuck hidden. */}
       <ClipReveal
         className="absolute inset-0 overflow-hidden"
         delay={0.15 + index * 0.08}
         duration={1.1}
       >
-        {/* Oversized layer so the parallax never reveals an edge */}
-        <motion.div
-          style={{ y: imageY }}
-          className="absolute inset-x-0 -top-[15%] h-[130%] will-change-transform"
-        >
+        <motion.div style={{ y: imageY }} className="absolute inset-x-0 -top-[15%] h-[130%]">
           <Image
             src={project.image}
             alt={`${project.title} — ${project.category}`}
