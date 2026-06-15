@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
 import "./globals.css";
+import { siteConfig } from "@/lib/site";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -9,23 +10,83 @@ const interTight = Inter_Tight({
 });
 
 export const metadata: Metadata = {
-  title: "Taufik Akbar Hidayat — Senior Frontend Engineer",
-  description:
-    "Senior Frontend Engineer with 10+ years building scalable web apps, CMS platforms, and frontend systems. React, Next.js, TypeScript. Based in Jakarta, open to remote.",
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.title,
+    template: `%s — ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
   keywords: [
+    "Taufik Akbar Hidayat",
+    "Senior Frontend Engineer",
     "Frontend Engineer",
-    "React",
-    "Next.js",
+    "Frontend Developer",
+    "React Developer",
+    "Next.js Developer",
     "TypeScript",
+    "Web Developer",
     "Jakarta",
     "Remote",
   ],
-  openGraph: {
-    title: "Taufik Akbar Hidayat — Senior Frontend Engineer",
-    description:
-      "Building scalable frontends that actually last. React, Next.js, TypeScript.",
-    type: "website",
+  alternates: {
+    canonical: "/",
   },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: siteConfig.name,
+  url: siteConfig.url,
+  jobTitle: siteConfig.jobTitle,
+  email: `mailto:${siteConfig.email}`,
+  image: `${siteConfig.url}/opengraph-image`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Jakarta",
+    addressCountry: "ID",
+  },
+  knowsAbout: [
+    "Frontend Engineering",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Web Performance",
+    "Design Systems",
+    "CMS Platforms",
+  ],
+  sameAs: [siteConfig.socials.github, siteConfig.socials.linkedin],
 };
 
 export default function RootLayout({
@@ -35,7 +96,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={interTight.variable}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </body>
     </html>
   );
 }
