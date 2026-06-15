@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Magnetic from "./Magnetic";
 
 const links = [
   { label: "About", href: "#about" },
@@ -56,12 +57,14 @@ export default function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a
-              href="#contact"
-              className="text-sm border border-purple-600/50 text-purple-700 hover:bg-purple-600/10 px-4 py-1.5 rounded-full transition-all duration-200"
-            >
-              Hire Me
-            </a>
+            <Magnetic className="inline-block">
+              <a
+                href="#contact"
+                className="inline-block text-sm border border-purple-600/50 text-purple-700 hover:bg-purple-600/10 px-4 py-1.5 rounded-full transition-all duration-200"
+              >
+                Hire Me
+              </a>
+            </Magnetic>
           </nav>
 
           {/* Mobile burger */}

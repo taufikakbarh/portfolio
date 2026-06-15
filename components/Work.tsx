@@ -1,69 +1,11 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
 import { useRef } from "react";
-
-interface Project {
-  id: string;
-  title: string;
-  category: string;
-  year: string;
-  tags: string[];
-  gradient: string;
-  description: string;
-  image: string;
-  objectPos?: string;
-}
-
-const projects: Project[] = [
-  {
-    id: "01",
-    title: "Rumkraf",
-    category: "Architecture Studio · Web",
-    year: "2026",
-    tags: ["Figma", "Next.js", "CMS"],
-    gradient: "linear-gradient(145deg, #16140f 0%, #232017 45%, #0c0b07 100%)",
-    description:
-      "Brand site for an architecture studio — design and build, CMS-driven content.",
-    image: "/rumkraf-home.jpg",
-    objectPos: "center",
-  },
-  {
-    id: "02",
-    title: "Level Up",
-    category: "Habit App · Mobile",
-    year: "2026",
-    tags: ["React", "Supabase", "Mobile"],
-    gradient: "linear-gradient(145deg, #1c1604 0%, #2a2107 45%, #0c0a02 100%)",
-    description: "Mobile-first habit builder — every legend started at Level 1.",
-    image: "/level-up-diagonal.png",
-    objectPos: "center",
-  },
-  {
-    id: "03",
-    title: "Alprido",
-    category: "Sales Tracker · PWA",
-    year: "2025",
-    tags: ["React", "PWA", "UI/UX"],
-    gradient: "linear-gradient(145deg, #04121f 0%, #06283d 50%, #02101a 100%)",
-    description:
-      "Attendance & activity tracker for field sales teams. Installable PWA.",
-    image: "/alprido.jpg",
-    objectPos: "center",
-  },
-  {
-    id: "04",
-    title: "Lot Quest",
-    category: "Gamification Platform",
-    year: "2026",
-    tags: ["Next.js", "Supabase", "Cloudflare R2"],
-    gradient: "linear-gradient(145deg, #190733 0%, #2e0a5e 45%, #100322 100%)",
-    description:
-      "Turns property agents' performance into quests & XP — gamified from the ground up.",
-    image: "/lot-quest.jpg",
-    objectPos: "center",
-  },
-];
+import { projects, type Project } from "@/lib/projects";
+import ClipReveal from "./ClipReveal";
 
 export default function Work() {
   const ref = useRef(null);
@@ -130,23 +72,56 @@ function BentoCard({
   isInView: boolean;
   colClass: string;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Scroll-driven parallax: the image drifts as the card travels the viewport.
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ["start end", "end start"],
+  });
+  const imageY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduceMotion ? ["0%", "0%"] : ["-10%", "10%"]
+  );
+
   return (
+    <Link
+      href={`/work/${project.slug}`}
+      aria-label={`${project.title} — view case study`}
+      className={`${colClass} block`}
+    >
     <motion.div
+      ref={cardRef}
       initial={{ opacity: 0, y: 30 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ delay: 0.15 + index * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -3, transition: { duration: 0.2 } }}
-      className={`${colClass} group relative min-h-[420px] md:min-h-[80vh] rounded-2xl overflow-hidden cursor-default`}
+      className="group relative min-h-[420px] md:min-h-[80vh] rounded-2xl overflow-hidden"
       style={{ background: project.gradient }}
     >
-      {/* Project mockup */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={project.image}
-        alt={`${project.title} — ${project.category}`}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
-        style={{ objectPosition: project.objectPos ?? "center" }}
-      />
+      {/* Project mockup — clip-path reveal over the gradient, with parallax inside */}
+      <ClipReveal
+        className="absolute inset-0 overflow-hidden"
+        delay={0.15 + index * 0.08}
+        duration={1.1}
+      >
+        {/* Oversized layer so the parallax never reveals an edge */}
+        <motion.div
+          style={{ y: imageY }}
+          className="absolute inset-x-0 -top-[15%] h-[130%] will-change-transform"
+        >
+          <Image
+            src={project.image}
+            alt={`${project.title} — ${project.category}`}
+            fill
+            sizes="(max-width: 768px) 100vw, 58vw"
+            className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
+            style={{ objectPosition: project.objectPos ?? "center" }}
+          />
+        </motion.div>
+      </ClipReveal>
 
       {/* Scrim for legibility */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
@@ -176,14 +151,16 @@ function BentoCard({
             </h3>
             <p className="text-sm text-white/50 mt-0.5 font-mono">{project.category}</p>
           </div>
-          <div className="flex flex-col items-end gap-1 shrink-0">
+          <div className="flex flex-col items-end gap-2 shrink-0">
             <span className="font-mono text-[11px] text-white/45">{project.year}</span>
-            <span className="text-white/40 group-hover:text-white group-hover:translate-x-1 transition-all duration-200 text-base">
-              →
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/55 border border-white/15 rounded-full px-3 py-1 transition-all duration-200 group-hover:bg-white group-hover:text-black group-hover:border-white">
+              View Project
+              <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
             </span>
           </div>
         </div>
       </div>
     </motion.div>
+    </Link>
   );
 }

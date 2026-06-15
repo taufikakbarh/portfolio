@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Loader from "./Loader";
 
 const LoadingContext = createContext<{ loading: boolean }>({ loading: false });
@@ -14,6 +14,9 @@ export default function LoadingProvider({
 }) {
   const [loading, setLoading] = useState(true);
 
+  // Stable reference so the Loader's effect doesn't re-run when `loading` flips.
+  const handleReveal = useCallback(() => setLoading(false), []);
+
   // Lock scroll while the loader is on screen
   useEffect(() => {
     document.body.style.overflow = loading ? "hidden" : "";
@@ -24,7 +27,7 @@ export default function LoadingProvider({
 
   return (
     <LoadingContext.Provider value={{ loading }}>
-      <Loader onReveal={() => setLoading(false)} />
+      <Loader onReveal={handleReveal} />
       {children}
     </LoadingContext.Provider>
   );

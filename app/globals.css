@@ -19,6 +19,32 @@ html {
   max-width: 100%;
 }
 
+/* Lenis smooth scroll — native scroll stays as the reduced-motion fallback */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Hide the native cursor only when the custom cursor is active (fine pointers) */
+@media (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

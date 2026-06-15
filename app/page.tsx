@@ -1,4 +1,5 @@
 import LoadingProvider from "@/components/LoadingProvider";
+import SmoothScroll from "@/components/SmoothScroll";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -12,6 +13,7 @@ import Contact from "@/components/Contact";
 export default function Home() {
   return (
     <LoadingProvider>
+      <SmoothScroll />
       <main className="bg-white min-h-screen">
         <Navbar />
         <Hero />

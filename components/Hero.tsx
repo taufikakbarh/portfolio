@@ -1,14 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import Magnetic from "./Magnetic";
 import { useLoading } from "./LoadingProvider";
 
-const container = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
+const MotionLink = motion.create(Link);
 
 const item = {
   hidden: { opacity: 0, y: 36 },
@@ -19,10 +17,16 @@ const item = {
   },
 };
 
+const headline = [
+  { text: "Building scalable", className: "text-[#0a0a0a]" },
+  { text: "frontends that", className: "gradient-text italic pr-2" },
+  { text: "actually last.", className: "text-[#0a0a0a]" },
+];
+
 const thumbnails = [
-  { name: "Rumkraf", category: "Architecture Studio", image: "/rumkraf-home.jpg" },
-  { name: "Alprido", category: "Sales Tracker · PWA", image: "/alprido.jpg" },
-  { name: "Lot Quest", category: "Gamification Platform", image: "/lot-quest.jpg" },
+  { name: "Rumkraf", category: "Architecture Studio", image: "/rumkraf-home.jpg", slug: "rumkraf" },
+  { name: "Alprido", category: "Sales Tracker · PWA", image: "/alprido.jpg", slug: "alprido" },
+  { name: "Lot Quest", category: "Gamification Platform", image: "/lot-quest.jpg", slug: "lot-quest" },
 ];
 
 export default function Hero() {
@@ -86,23 +90,25 @@ export default function Hero() {
           </span>
         </motion.div>
 
-        {/* Headline */}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate={loading ? "hidden" : "show"}
-          className="mb-10 text-[clamp(30px,8.8vw,128px)] font-extrabold leading-[0.95] sm:leading-[0.92] tracking-[-0.045em]"
-        >
-          <motion.h1 variants={item} className="text-[#0a0a0a]">
-            Building scalable
-          </motion.h1>
-          <motion.h1 variants={item} className="gradient-text italic pr-2">
-            frontends that
-          </motion.h1>
-          <motion.h1 variants={item} className="text-[#0a0a0a]">
-            actually last.
-          </motion.h1>
-        </motion.div>
+        {/* Headline — lines slide up from behind a mask */}
+        <h1 className="mb-10 text-[clamp(30px,8.8vw,128px)] font-extrabold leading-[0.95] sm:leading-[0.92] tracking-[-0.045em]">
+          {headline.map((line, i) => (
+            <span key={i} className="block overflow-hidden py-[0.16em] -my-[0.16em]">
+              <motion.span
+                initial={{ y: "115%" }}
+                animate={loading ? { y: "115%" } : { y: "0%" }}
+                transition={{
+                  delay: loading ? 0 : 0.25 + i * 0.09,
+                  duration: 0.9,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className={`block ${line.className}`}
+              >
+                {line.text}
+              </motion.span>
+            </span>
+          ))}
+        </h1>
 
         {/* Subtext + CTAs side-by-side on desktop */}
         <motion.div
@@ -119,21 +125,25 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-wrap gap-3">
-            <a
-              href="#work"
-              className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium px-6 py-3 rounded-full transition-all duration-200 group"
-            >
-              See My Work
-              <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </a>
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-2 border border-black/15 hover:border-black/35 text-black/55 hover:text-black text-sm font-medium px-6 py-3 rounded-full transition-all duration-200"
-            >
-              Contact Me
-            </a>
+            <Magnetic className="inline-block">
+              <a
+                href="#work"
+                className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium px-6 py-3 rounded-full transition-all duration-200 group"
+              >
+                See My Work
+                <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </a>
+            </Magnetic>
+            <Magnetic className="inline-block">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 border border-black/15 hover:border-black/35 text-black/55 hover:text-black text-sm font-medium px-6 py-3 rounded-full transition-all duration-200"
+              >
+                Contact Me
+              </a>
+            </Magnetic>
           </div>
         </motion.div>
 
@@ -155,9 +165,9 @@ export default function Hero() {
           {/* Thumbnails */}
           <div className="flex items-center gap-3">
             {thumbnails.map((t, i) => (
-              <motion.a
+              <MotionLink
                 key={t.name}
-                href="#work"
+                href={`/work/${t.slug}`}
                 initial={{ opacity: 0, scale: 0.85 }}
                 animate={loading ? { opacity: 0, scale: 0.85 } : { opacity: 1, scale: 1 }}
                 transition={{ delay: loading ? 0 : 0.6 + i * 0.08 }}
@@ -165,16 +175,14 @@ export default function Hero() {
               >
                 {/* Small thumbnail */}
                 <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden border border-black/10 shadow-sm cursor-pointer transition-all duration-200 group-hover:scale-105 group-hover:border-purple-400/60 group-hover:shadow-md">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
+                  <Image src={t.image} alt={t.name} fill sizes="80px" className="object-cover" />
                 </div>
 
                 {/* Hover preview card (pops above) */}
                 <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 z-30 origin-bottom opacity-0 translate-y-2 scale-95 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 transition-all duration-200 ease-out">
                   <div className="rounded-xl overflow-hidden bg-white border border-black/10 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.22)]">
-                    <div className="aspect-[16/10] overflow-hidden bg-[#0a0a0a]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
+                    <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0a]">
+                      <Image src={t.image} alt={t.name} fill sizes="224px" className="object-cover" />
                     </div>
                     <div className="px-3 py-2.5">
                       <div className="text-sm font-semibold text-[#0a0a0a] leading-none">
@@ -188,7 +196,7 @@ export default function Hero() {
                   {/* pointer */}
                   <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-2.5 h-2.5 rotate-45 bg-white border-r border-b border-black/10" />
                 </div>
-              </motion.a>
+              </MotionLink>
             ))}
           </div>
 

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/site";
+import Cursor from "@/components/Cursor";
+import RouteTransition from "@/components/RouteTransition";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -97,6 +99,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={interTight.variable}>
       <body className="antialiased">
+        <RouteTransition />
+        <Cursor />
         {children}
         <script
           type="application/ld+json"

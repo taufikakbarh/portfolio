@@ -2,6 +2,15 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import RevealWords, { type Segment } from "./RevealWords";
+
+const aboutSegments: Segment[] = [
+  { text: "I'm Taufik — I believe frontend engineering is not just about" },
+  { text: "shipping features but also about crafting —", dim: true },
+  { text: "scalable systems," },
+  { text: "clean developer experiences, and —", dim: true },
+  { text: "code that teams can actually own long-term." },
+];
 
 export default function About() {
   const ref = useRef(null);
@@ -24,21 +33,13 @@ export default function About() {
           <span className="h-px flex-1 max-w-[48px] bg-black/10" />
         </motion.div>
 
-        {/* Editorial headline — bold + faded inline (Oxaley style) */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.1, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-5xl"
-        >
-          <p className="text-[clamp(22px,3.5vw,44px)] font-medium leading-[1.35] tracking-tight">
-            <span className="text-[#0a0a0a]">I&apos;m Taufik — I believe frontend engineering is not just about</span>
-            <span className="text-black/30"> shipping features but also about crafting — </span>
-            <span className="text-[#0a0a0a]">scalable systems,</span>
-            <span className="text-black/30"> clean developer experiences, and — </span>
-            <span className="text-[#0a0a0a]">code that teams can actually own long-term.</span>
-          </p>
-        </motion.div>
+        {/* Editorial headline — words fill in on scroll (Oxaley style) */}
+        <div className="max-w-5xl">
+          <RevealWords
+            segments={aboutSegments}
+            className="text-[clamp(22px,3.5vw,44px)] font-medium leading-[1.35] tracking-tight"
+          />
+        </div>
 
         {/* Learn more + stats row */}
         <motion.div

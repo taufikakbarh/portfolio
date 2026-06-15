@@ -5,6 +5,11 @@ import { useEffect, useRef, useState } from "react";
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
+// Persists across client-side navigations within the same page session, but
+// resets on a full reload — so the intro plays on every fresh load/refresh and
+// is skipped only when navigating back to home (where the route curtain covers).
+let introPlayed = false;
+
 export default function Loader({ onReveal }: { onReveal: () => void }) {
   const [count, setCount] = useState(0);
   const [exit, setExit] = useState(false);
@@ -12,6 +17,16 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
   const revealed = useRef(false);
 
   useEffect(() => {
+    // Skip the intro when returning to home via client-side nav (the route
+    // curtain hides the swap). Guard on `revealed` so a re-run after the reveal
+    // has started can never short-circuit the slide-up exit animation.
+    if (!revealed.current && introPlayed) {
+      revealed.current = true;
+      onReveal();
+      setGone(true);
+      return;
+    }
+
     let raf = 0;
     let start = 0;
     const duration = 2000;
@@ -26,6 +41,7 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
         setTimeout(() => {
           if (!revealed.current) {
             revealed.current = true;
+            introPlayed = true;
             onReveal(); // start the hero as the curtain lifts
             setExit(true);
           }
