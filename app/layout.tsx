@@ -38,14 +38,14 @@ export const metadata: Metadata = {
     type: "website",
     siteName: siteConfig.name,
     title: siteConfig.title,
-    description: siteConfig.description,
+    description: siteConfig.ogDescription,
     url: siteConfig.url,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.title,
-    description: siteConfig.description,
+    description: siteConfig.ogDescription,
   },
   robots: {
     index: true,

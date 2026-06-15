@@ -134,13 +134,36 @@ export default async function OpengraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            color: "rgba(255,255,255,0.35)",
-            fontSize: "24px",
-            fontWeight: 500,
           }}
         >
-          <div style={{ display: "flex" }}>workwithtoph.xyz</div>
-          <div style={{ display: "flex" }}>Jakarta · Remote</div>
+          {/* CTA pill */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+              background: "#9333ea",
+              color: "#ffffff",
+              fontSize: "26px",
+              fontWeight: 500,
+              padding: "18px 34px",
+              borderRadius: "999px",
+            }}
+          >
+            Let&apos;s work together
+            <div style={{ display: "flex", fontSize: "28px" }}>→</div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              color: "rgba(255,255,255,0.35)",
+              fontSize: "24px",
+              fontWeight: 500,
+            }}
+          >
+            workwithtoph.xyz · Jakarta
+          </div>
         </div>
       </div>
     ),
