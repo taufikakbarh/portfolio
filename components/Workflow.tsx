@@ -10,8 +10,10 @@ const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const CPS = 60;
 
 /**
- * Types itself in at machine speed. The full text is rendered invisibly
- * underneath so the row never shifts height mid-type.
+ * Types itself in at machine speed. Every character is rendered in its
+ * final position from the start and only fades in — so the text never
+ * reflows and the caret never jumps. The caret is an inset box-shadow
+ * on the next (still hidden) character: no extra element, no layout.
  */
 function TypeText({ text, start, className }: { text: string; start: boolean; className?: string }) {
   const reduce = useReducedMotion();
@@ -29,15 +31,24 @@ function TypeText({ text, start, className }: { text: string; start: boolean; cl
     return () => clearInterval(iv);
   }, [start, reduce, text]);
 
+  if (reduce) return <p className={className}>{text}</p>;
+
   return (
-    <p className={`relative ${className ?? ""}`}>
-      <span className="invisible">{text}</span>
-      <span className="absolute inset-0">
-        {reduce ? text : text.slice(0, n)}
-        {start && !done && (
-          <span className="inline-block w-[6px] h-[13px] bg-accent-soft ml-0.5 translate-y-[2px]" />
-        )}
-      </span>
+    <p className={className} aria-label={text}>
+      {text.split("").map((ch, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          style={{
+            // color (not opacity) hides pending chars — opacity would
+            // hide the caret box-shadow along with the glyph
+            color: i < n ? undefined : "transparent",
+            boxShadow: start && !done && i === n ? "inset 2px 0 0 #3B5BFF" : undefined,
+          }}
+        >
+          {ch}
+        </span>
+      ))}
     </p>
   );
 }
