@@ -47,9 +47,12 @@ function FAQItem({ faq, index, isInView }: { faq: typeof faqs[0]; index: number;
         <motion.span
           animate={{ rotate: open ? 45 : 0 }}
           transition={{ duration: 0.2 }}
-          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-ink/20 text-ink/50 group-hover:border-accent group-hover:text-accent transition-colors text-lg leading-none"
+          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-ink/20 text-ink/50 group-hover:border-accent group-hover:text-accent transition-colors"
         >
-          +
+          {/* Drawn plus — a text "+" never optically centers in a circle */}
+          <svg viewBox="0 0 10 10" className="w-2.5 h-2.5" aria-hidden="true">
+            <path d="M5 0v10M0 5h10" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
         </motion.span>
       </button>
 

@@ -150,9 +150,12 @@ export default function StackChangelog() {
                 }`}
               >
                 {/* Commit dot on the rail */}
+                {/* Offsets align each dot's center with the rail line:
+                    container pl-7 (28px) / md:pl-10 (40px), rail center at
+                    5.5px / 7.5px → left = pl − (railCenter − dotRadius). */}
                 <span
                   className={`absolute top-10 md:top-12 ${
-                    dark ? "-left-[29px] md:-left-[36px]" : "-left-[26px] md:-left-[33px]"
+                    dark ? "-left-[28.5px] md:-left-[38.5px]" : "-left-[27px] md:-left-[37px]"
                   }`}
                   aria-hidden="true"
                 >
@@ -244,7 +247,7 @@ export default function StackChangelog() {
             transition={{ delay: 0.7 }}
             className="meta mt-8 flex items-center gap-3"
           >
-            <span className="w-[9px] h-[9px] rounded-full border-[1.5px] border-dashed border-ink/30 -ml-[26px] md:-ml-[33px] mr-3 md:mr-5" aria-hidden="true" />
+            <span className="shrink-0 w-[9px] h-[9px] rounded-full border-[1.5px] border-dashed border-ink/30 -ml-[27px] md:-ml-[37px] mr-3 md:mr-5" aria-hidden="true" />
             v11 in development — roadmap: whatever the job needs next
           </motion.p>
         </div>
