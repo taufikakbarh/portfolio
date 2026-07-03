@@ -6,7 +6,6 @@ import About from "@/components/About";
 import Workflow from "@/components/Workflow";
 import Work from "@/components/Work";
 import Services from "@/components/Services";
-import StackGraph from "@/components/StackGraph";
 import StackChangelog from "@/components/StackChangelog";
 import Experience from "@/components/Experience";
 import FAQ from "@/components/FAQ";
@@ -23,9 +22,6 @@ export default function Home() {
         <Workflow />
         <Work />
         <Services />
-        {/* TEMP: comparing stack options — graph (D) vs changelog (E).
-            TechStack.tsx still holds option B (editor); option A (table) is at 14c397d. */}
-        <StackGraph />
         <StackChangelog />
         <Experience />
         <FAQ />

@@ -5,16 +5,18 @@ import { useRef } from "react";
 import SectionHeader from "./SectionHeader";
 
 /**
- * The changelog — the stack as semver releases of one engineer.
- * Each major version is an era; the tools are what shipped in it.
- * v10 is the AI release, with the only BREAKING CHANGE that matters.
+ * The changelog — the stack as semver releases of one engineer, strung
+ * on a git-style commit rail. Each release shows its notes and a diff
+ * of tools (+adopted / −dropped). v10 is the AI release: dark card,
+ * pulsing HEAD marker, and the only BREAKING change that matters.
  */
 const releases: {
   version: string;
   year: string;
   title: string;
   notes: { tag: "feat" | "refactor" | "fix" | "BREAKING"; text: string }[];
-  tools: string[];
+  adds: string[];
+  removes?: string[];
   current?: boolean;
 }[] = [
   {
@@ -25,7 +27,7 @@ const releases: {
       { tag: "feat", text: "first production code, agency pace" },
       { tag: "fix", text: "learned the hard way that IE11 exists" },
     ],
-    tools: ["HTML/CSS", "jQuery", "SASS"],
+    adds: ["HTML/CSS", "jQuery", "SASS"],
   },
   {
     version: "v3.0",
@@ -35,7 +37,8 @@ const releases: {
       { tag: "BREAKING", text: "dropped jQuery. no regrets" },
       { tag: "feat", text: "component thinking installed" },
     ],
-    tools: ["Angular", "Vue", "Git"],
+    adds: ["Angular", "Vue", "Git"],
+    removes: ["jQuery"],
   },
   {
     version: "v5.0",
@@ -45,7 +48,7 @@ const releases: {
       { tag: "refactor", text: "everything is a component now" },
       { tag: "feat", text: "typescript adopted — any deprecated" },
     ],
-    tools: ["React", "TypeScript", "Node.js"],
+    adds: ["React", "TypeScript", "Node.js"],
   },
   {
     version: "v7.0",
@@ -55,7 +58,7 @@ const releases: {
       { tag: "feat", text: "led a team — shipping through others" },
       { tag: "feat", text: "code standards, reviews, mentoring" },
     ],
-    tools: ["Architecture", "Design Systems", "Figma"],
+    adds: ["Architecture", "Design Systems", "Figma"],
   },
   {
     version: "v9.0",
@@ -65,7 +68,7 @@ const releases: {
       { tag: "feat", text: "the backend stopped being someone else's job" },
       { tag: "refactor", text: "one person, both ends of the stack" },
     ],
-    tools: ["Next.js", "Supabase", "Firebase", "AWS", "Tailwind"],
+    adds: ["Next.js", "Supabase", "Firebase", "AWS", "Tailwind"],
   },
   {
     version: "v10.0",
@@ -75,7 +78,8 @@ const releases: {
       { tag: "feat", text: "ai in the loop — idea to production, solo, at team speed" },
       { tag: "BREAKING", text: "judgment now required. not auto-installed" },
     ],
-    tools: ["Claude Code", "Cursor", "Copilot"],
+    adds: ["Claude Code", "Cursor", "Copilot"],
+    removes: ["Typing speed as a metric"],
     current: true,
   },
 ];
@@ -98,7 +102,7 @@ export default function StackChangelog() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section id="stack-changelog" ref={ref} className="py-24 md:py-32 relative bg-paper">
+    <section id="stack" ref={ref} className="py-24 md:py-32 relative bg-paper">
       <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
@@ -121,8 +125,16 @@ export default function StackChangelog() {
           </motion.p>
         </div>
 
-        {/* Releases */}
-        <div className="border-t border-ink/10">
+        {/* Commit rail + releases */}
+        <div className="relative pl-7 md:pl-10">
+          {/* The rail — draws downward on scroll */}
+          <motion.div
+            initial={{ scaleY: 0 }}
+            animate={isInView ? { scaleY: 1 } : {}}
+            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute left-[5px] md:left-[7px] top-2 bottom-8 w-px bg-ink/15 origin-top"
+          />
+
           {releases.map((r, i) => {
             const dark = r.current;
             return (
@@ -131,15 +143,36 @@ export default function StackChangelog() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: 0.12 + i * 0.09, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className={`grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-8 md:py-10 border-b border-ink/10 ${
-                  dark ? "bg-ink text-paper rounded-2xl px-6 md:px-8 my-4 border-transparent" : "px-0"
+                className={`relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-8 md:py-10 ${
+                  dark
+                    ? "bg-ink text-paper rounded-2xl px-6 md:px-8 my-5"
+                    : "border-b border-ink/10 group hover:bg-ink/[0.02] transition-colors duration-200"
                 }`}
               >
+                {/* Commit dot on the rail */}
+                <span
+                  className={`absolute top-10 md:top-12 ${
+                    dark ? "-left-[29px] md:-left-[36px]" : "-left-[26px] md:-left-[33px]"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {dark ? (
+                    <span className="relative flex w-3 h-3">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 animate-ping" />
+                      <span className="relative inline-flex rounded-full w-3 h-3 bg-accent" />
+                    </span>
+                  ) : (
+                    <span className="block w-[9px] h-[9px] rounded-full bg-paper border-[1.5px] border-ink/40 group-hover:border-accent group-hover:bg-accent/10 transition-colors duration-200" />
+                  )}
+                </span>
+
                 {/* Version */}
                 <div className="md:col-span-3 flex md:block items-baseline gap-4">
                   <span
-                    className={`font-extrabold tracking-[-0.04em] leading-none text-[clamp(36px,5vw,64px)] ${
-                      dark ? "italic text-accent-soft" : "text-ink"
+                    className={`font-extrabold tracking-[-0.04em] leading-none text-[clamp(36px,5vw,64px)] transition-all duration-200 ${
+                      dark
+                        ? "italic text-accent-soft"
+                        : "text-ink group-hover:italic group-hover:text-accent"
                     }`}
                   >
                     {r.version}
@@ -147,9 +180,8 @@ export default function StackChangelog() {
                   <div className={`meta mt-0 md:mt-3 flex items-center gap-2 ${dark ? "!text-paper/45" : ""}`}>
                     {r.year}
                     {r.current && (
-                      <span className="flex items-center gap-1.5 text-accent-soft normal-case tracking-normal">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent-soft animate-pulse" />
-                        current
+                      <span className="flex items-center gap-1.5 text-accent-soft normal-case tracking-normal font-mono text-[10px]">
+                        HEAD → main
                       </span>
                     )}
                   </div>
@@ -176,35 +208,46 @@ export default function StackChangelog() {
                   </ul>
                 </div>
 
-                {/* Tools shipped */}
+                {/* Tool diff — +adopted / −dropped */}
                 <div className="md:col-span-4 flex flex-wrap content-start items-start gap-2 md:justify-end">
-                  {r.tools.map((t) => (
+                  {r.adds.map((t) => (
                     <span
                       key={t}
                       className={`font-mono text-[10.5px] px-2.5 py-1 rounded-full border ${
                         dark
-                          ? "text-paper/70 border-paper/25"
-                          : "text-ink/50 border-ink/15"
+                          ? "text-paper/75 border-paper/25"
+                          : "text-ink/55 border-ink/15 group-hover:border-ink/30 transition-colors duration-200"
                       }`}
                     >
-                      {t}
+                      <span className={dark ? "text-accent-soft" : "text-accent"}>+</span> {t}
+                    </span>
+                  ))}
+                  {r.removes?.map((t) => (
+                    <span
+                      key={t}
+                      className={`font-mono text-[10.5px] px-2.5 py-1 rounded-full border border-dashed line-through decoration-1 ${
+                        dark ? "text-paper/30 border-paper/15" : "text-ink/30 border-ink/10"
+                      }`}
+                    >
+                      − {t}
                     </span>
                   ))}
                 </div>
               </motion.article>
             );
           })}
-        </div>
 
-        {/* Footer line */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.7 }}
-          className="meta mt-8"
-        >
-          v11 in development — roadmap: whatever the job needs next
-        </motion.p>
+          {/* Footer line — the rail's loose end */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1 } : {}}
+            transition={{ delay: 0.7 }}
+            className="meta mt-8 flex items-center gap-3"
+          >
+            <span className="w-[9px] h-[9px] rounded-full border-[1.5px] border-dashed border-ink/30 -ml-[26px] md:-ml-[33px] mr-3 md:mr-5" aria-hidden="true" />
+            v11 in development — roadmap: whatever the job needs next
+          </motion.p>
+        </div>
       </div>
     </section>
   );
