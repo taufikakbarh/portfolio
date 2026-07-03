@@ -1,46 +1,69 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import SectionHeader from "./SectionHeader";
 import SectionMark from "./SectionMark";
 
 /**
- * Services as source — an ink editor panel rendering `services.ts`.
- * Three exported functions, typed signatures, and comments that do the
- * selling. Hover a line and its aside brightens.
+ * Services — master–detail. Plain-language index rows on the left (for
+ * the skimmers), the `services.ts` editor panel on the right (for the
+ * nerds). Hovering an index row highlights its function in the code;
+ * everything else dims. Two audiences, one section.
  */
+const services = [
+  {
+    num: "01",
+    title: "Frontend Engineering",
+    desc: "React to full Next.js apps — fast, accessible, and still pleasant to work on in year two.",
+  },
+  {
+    num: "02",
+    title: "Backend & Platform",
+    desc: "APIs, data models, integrations — the unglamorous half that keeps everything standing.",
+  },
+  {
+    num: "03",
+    title: "Product Design",
+    desc: "Figma to code without the telephone game — shaped with an engineer's eye.",
+  },
+];
+
 type Line =
-  | { kind: "comment"; text: string }
-  | { kind: "blank" }
-  | { kind: "sig"; name: string; arg: string; argType: string; ret: string }
-  | { kind: "body"; code: string; note: string }
-  | { kind: "tools"; text: string }
-  | { kind: "close" };
+  | { kind: "comment"; text: string; svc?: number }
+  | { kind: "blank"; svc?: number }
+  | { kind: "sig"; name: string; arg: string; argType: string; ret: string; svc: number }
+  | { kind: "body"; code: string; note: string; svc: number }
+  | { kind: "tools"; text: string; svc: number }
+  | { kind: "close"; svc: number };
 
 const lines: Line[] = [
   { kind: "comment", text: "// services.ts" },
   { kind: "comment", text: "// what you can hire me for" },
   { kind: "blank" },
-  { kind: "sig", name: "frontendEngineering", arg: "idea", argType: "Idea", ret: "Interface" },
-  { kind: "tools", text: "React, Next.js, TypeScript, Tailwind" },
-  { kind: "body", code: "return build(fast, accessible, maintainable);", note: "// still pleasant in year two" },
-  { kind: "close" },
+  { kind: "sig", name: "frontendEngineering", arg: "idea", argType: "Idea", ret: "Interface", svc: 0 },
+  { kind: "tools", text: "React, Next.js, TypeScript, Tailwind", svc: 0 },
+  { kind: "body", code: "return build(fast, accessible, maintainable);", note: "// still pleasant in year two", svc: 0 },
+  { kind: "close", svc: 0 },
   { kind: "blank" },
-  { kind: "sig", name: "backendPlatform", arg: "product", argType: "Product", ret: "Platform" },
-  { kind: "tools", text: "Node.js, Supabase, REST APIs, AWS" },
-  { kind: "body", code: "return wire(apis, dataModels, integrations);", note: "// the half that keeps it standing" },
-  { kind: "close" },
+  { kind: "sig", name: "backendPlatform", arg: "product", argType: "Product", ret: "Platform", svc: 1 },
+  { kind: "tools", text: "Node.js, Supabase, REST APIs, AWS", svc: 1 },
+  { kind: "body", code: "return wire(apis, dataModels, integrations);", note: "// the half that keeps it standing", svc: 1 },
+  { kind: "close", svc: 1 },
   { kind: "blank" },
-  { kind: "sig", name: "productDesign", arg: "figma", argType: "Figma", ret: "Code" },
-  { kind: "tools", text: "UI/UX, Design Systems, Prototyping" },
-  { kind: "body", code: "return translate(figma, { telephoneGame: false });", note: "// engineer's eye included" },
-  { kind: "close" },
+  { kind: "sig", name: "productDesign", arg: "figma", argType: "Figma", ret: "Code", svc: 2 },
+  { kind: "tools", text: "UI/UX, Design Systems, Prototyping", svc: 2 },
+  { kind: "body", code: "return translate(figma, { telephoneGame: false });", note: "// engineer's eye included", svc: 2 },
+  { kind: "close", svc: 2 },
 ];
 
-function CodeLine({ line, num }: { line: Line; num: number }) {
+function CodeLine({ line, num, dim }: { line: Line; num: number; dim: boolean }) {
   return (
-    <div className="group flex items-baseline px-4 md:px-6 py-[3px] hover:bg-paper/[0.04] transition-colors duration-150 font-mono text-[12.5px] md:text-[13.5px] leading-relaxed whitespace-nowrap">
+    <div
+      className={`group flex items-baseline px-4 md:px-6 py-[3px] hover:bg-paper/[0.04] font-mono text-[12.5px] md:text-[13.5px] leading-relaxed whitespace-nowrap transition-opacity duration-300 ${
+        dim ? "opacity-25" : "opacity-100"
+      }`}
+    >
       <span className="w-8 md:w-10 shrink-0 text-right pr-4 select-none text-[11px] text-paper/20 group-hover:text-paper/40 transition-colors">
         {String(num).padStart(2, "0")}
       </span>
@@ -90,6 +113,7 @@ function CodeLine({ line, num }: { line: Line; num: number }) {
 export default function Services() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const [focus, setFocus] = useState<number | null>(null);
 
   return (
     <section id="services" ref={ref} className="py-24 md:py-36 relative bg-paper">
@@ -110,63 +134,104 @@ export default function Services() {
             transition={{ delay: 0.2 }}
             className="text-ink/50 text-sm max-w-xs md:text-right leading-relaxed"
           >
-            Three exports, fully typed. Hover a line — the comments are the
-            fine print, minus the fine.
+            In plain language on the left, as source on the right. Hover a
+            service to find it in the code.
           </motion.p>
         </div>
 
-        {/* Editor panel */}
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-2xl bg-ink text-paper overflow-hidden shadow-[0_32px_80px_-32px_rgba(10,10,10,0.4)]"
-        >
-          {/* Chrome bar */}
-          <div className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-paper/10">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-paper/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-paper/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-accent" />
-            </div>
-            <span className="font-mono text-[11px] text-paper/45">services.ts</span>
-            <span className="font-mono text-[10px] text-paper/25 hidden sm:block">
-              UTF-8 · TypeScript
-            </span>
-          </div>
+        {/* Master–detail */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
-          {/* Code — staggered line reveal */}
-          <div className="py-4 overflow-x-auto">
-            {lines.map((line, i) => (
+          {/* Index rows — for the skimmers */}
+          <div
+            className="lg:col-span-5 border-t border-ink/10"
+            onMouseLeave={() => setFocus(null)}
+          >
+            {services.map((s, i) => (
               <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -8 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ delay: 0.25 + i * 0.04, duration: 0.35 }}
+                key={s.num}
+                initial={{ opacity: 0, y: 20 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ delay: 0.12 + i * 0.09, duration: 0.6 }}
+                onMouseEnter={() => setFocus(i)}
+                onFocus={() => setFocus(i)}
+                tabIndex={0}
+                className={`group flex items-baseline gap-4 py-7 md:py-8 border-b border-ink/10 cursor-default transition-colors duration-200 ${
+                  focus === i ? "bg-ink/[0.02]" : ""
+                }`}
               >
-                <CodeLine line={line} num={i + 1} />
+                <span className="font-mono text-xs text-ink/30 shrink-0 w-8">{s.num}</span>
+                <div>
+                  <h3
+                    className={`text-2xl md:text-[28px] font-bold tracking-tight transition-all duration-200 ${
+                      focus === i ? "italic text-accent" : "text-ink/85"
+                    }`}
+                  >
+                    {s.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-ink/50 leading-relaxed max-w-sm">{s.desc}</p>
+                </div>
               </motion.div>
             ))}
+          </div>
 
-            {/* Blinking cursor on the last line */}
-            <div className="flex items-baseline px-4 md:px-6 py-[3px] font-mono text-[12.5px] md:text-[13.5px]">
-              <span className="w-8 md:w-10 shrink-0 text-right pr-4 select-none text-[11px] text-paper/20">
-                {String(lines.length + 1).padStart(2, "0")}
+          {/* Editor panel — for the nerds */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 rounded-2xl bg-ink text-paper overflow-hidden shadow-[0_32px_80px_-32px_rgba(10,10,10,0.4)]"
+          >
+            {/* Chrome bar */}
+            <div className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-paper/10">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-paper/15" />
+                <span className="w-2.5 h-2.5 rounded-full bg-paper/15" />
+                <span className="w-2.5 h-2.5 rounded-full bg-accent" />
+              </div>
+              <span className="font-mono text-[11px] text-paper/45">services.ts</span>
+              <span className="font-mono text-[10px] text-paper/25 hidden sm:block">
+                UTF-8 · TypeScript
               </span>
-              <motion.span
-                animate={{ opacity: [1, 1, 0, 0] }}
-                transition={{ repeat: Infinity, duration: 1.1, times: [0, 0.5, 0.5, 1] }}
-                className="inline-block w-[7px] h-[15px] bg-accent-soft translate-y-[2px]"
-              />
             </div>
-          </div>
 
-          {/* Status bar */}
-          <div className="flex items-center justify-between px-4 md:px-6 py-2.5 border-t border-paper/10 font-mono text-[10px] tracking-[0.08em] text-paper/40">
-            <span>3 exports · 0 outsourcing</span>
-            <span className="text-accent-soft">response: &lt; 1 business day</span>
-          </div>
-        </motion.div>
+            {/* Code — staggered reveal, focus-linked dimming */}
+            <div className="py-4 overflow-x-auto">
+              {lines.map((line, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={isInView ? { opacity: 1, x: 0 } : {}}
+                  transition={{ delay: 0.25 + i * 0.04, duration: 0.35 }}
+                >
+                  <CodeLine
+                    line={line}
+                    num={i + 1}
+                    dim={focus !== null && line.svc !== undefined && line.svc !== focus}
+                  />
+                </motion.div>
+              ))}
+
+              {/* Blinking cursor on the last line */}
+              <div className="flex items-baseline px-4 md:px-6 py-[3px] font-mono text-[12.5px] md:text-[13.5px]">
+                <span className="w-8 md:w-10 shrink-0 text-right pr-4 select-none text-[11px] text-paper/20">
+                  {String(lines.length + 1).padStart(2, "0")}
+                </span>
+                <motion.span
+                  animate={{ opacity: [1, 1, 0, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.1, times: [0, 0.5, 0.5, 1] }}
+                  className="inline-block w-[7px] h-[15px] bg-accent-soft translate-y-[2px]"
+                />
+              </div>
+            </div>
+
+            {/* Status bar */}
+            <div className="flex items-center justify-between px-4 md:px-6 py-2.5 border-t border-paper/10 font-mono text-[10px] tracking-[0.08em] text-paper/40">
+              <span>3 exports · 0 outsourcing</span>
+              <span className="text-accent-soft">response: &lt; 1 business day</span>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

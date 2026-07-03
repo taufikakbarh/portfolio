@@ -75,6 +75,16 @@ body {
   color: #f5f3ee;
 }
 
+/* Hero x-ray layer — fine pointers only (no stuck flashlight on touch) */
+.xray-layer {
+  display: none;
+}
+@media (pointer: fine) {
+  .xray-layer {
+    display: block;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

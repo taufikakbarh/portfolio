@@ -1,10 +1,46 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import SectionHeader from "./SectionHeader";
 
 const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
+
+// Characters per second for the AI column's typing effect
+const CPS = 60;
+
+/**
+ * Types itself in at machine speed. The full text is rendered invisibly
+ * underneath so the row never shifts height mid-type.
+ */
+function TypeText({ text, start, className }: { text: string; start: boolean; className?: string }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(0);
+  const done = reduce || n >= text.length;
+
+  useEffect(() => {
+    if (!start || reduce) return;
+    let i = 0;
+    const iv = setInterval(() => {
+      i++;
+      setN(i);
+      if (i >= text.length) clearInterval(iv);
+    }, 1000 / CPS);
+    return () => clearInterval(iv);
+  }, [start, reduce, text]);
+
+  return (
+    <p className={`relative ${className ?? ""}`}>
+      <span className="invisible">{text}</span>
+      <span className="absolute inset-0">
+        {reduce ? text : text.slice(0, n)}
+        {start && !done && (
+          <span className="inline-block w-[6px] h-[13px] bg-accent-soft ml-0.5 translate-y-[2px]" />
+        )}
+      </span>
+    </p>
+  );
+}
 
 const stages = [
   {
@@ -38,6 +74,54 @@ const stages = [
     me: "I make the only call that matters: it's ready.",
   },
 ];
+
+/**
+ * One pipeline stage. The animation argues the thesis: the AI line
+ * types in at machine speed; the Me line fades in slow and deliberate,
+ * only after the machine is done.
+ */
+function StageRow({ stage: s }: { stage: (typeof stages)[number] }) {
+  const rowRef = useRef(null);
+  const rowInView = useInView(rowRef, { once: true, margin: "-12%" });
+  const aiDuration = s.ai.length / CPS; // seconds the typing takes
+
+  return (
+    <motion.div
+      ref={rowRef}
+      initial={{ opacity: 0, y: 24 }}
+      animate={rowInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.65, ease }}
+      className="group grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline py-8 md:py-10 border-b border-paper/12 hover:bg-paper/[0.03] transition-colors duration-300 md:px-4 -mx-4 px-4 rounded-lg"
+    >
+      {/* Number + stage */}
+      <div className="md:col-span-4 flex items-baseline gap-4">
+        <span className="font-mono text-xs text-paper/35">{s.num}</span>
+        <h3 className="text-3xl md:text-4xl font-bold tracking-tight text-paper group-hover:italic group-hover:text-accent-soft transition-colors duration-300">
+          {s.stage}
+        </h3>
+      </div>
+
+      {/* AI line — machine speed */}
+      <div className="md:col-span-4 flex gap-3">
+        <span className="meta !text-paper/30 shrink-0 pt-0.5">AI</span>
+        <TypeText text={s.ai} start={rowInView} className="text-sm leading-relaxed text-paper/50" />
+      </div>
+
+      {/* Me line — arrives on its own time */}
+      <div className="md:col-span-4 flex gap-3">
+        <span className="meta !text-accent-soft shrink-0 pt-0.5">Me</span>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={rowInView ? { opacity: 1 } : {}}
+          transition={{ delay: aiDuration + 0.35, duration: 1.1, ease }}
+          className="text-sm leading-relaxed text-paper/85"
+        >
+          {s.me}
+        </motion.p>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function Workflow() {
   const ref = useRef(null);
@@ -74,34 +158,8 @@ export default function Workflow() {
 
         {/* Stages */}
         <div className="border-t border-paper/12">
-          {stages.map((s, i) => (
-            <motion.div
-              key={s.num}
-              initial={{ opacity: 0, y: 24 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.15 + i * 0.09, duration: 0.65, ease }}
-              className="group grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline py-8 md:py-10 border-b border-paper/12 hover:bg-paper/[0.03] transition-colors duration-300 md:px-4 -mx-4 px-4 rounded-lg"
-            >
-              {/* Number + stage */}
-              <div className="md:col-span-4 flex items-baseline gap-4">
-                <span className="font-mono text-xs text-paper/35">{s.num}</span>
-                <h3 className="text-3xl md:text-4xl font-bold tracking-tight text-paper group-hover:italic group-hover:text-accent-soft transition-colors duration-300">
-                  {s.stage}
-                </h3>
-              </div>
-
-              {/* AI line */}
-              <div className="md:col-span-4 flex gap-3">
-                <span className="meta !text-paper/30 shrink-0 pt-0.5">AI</span>
-                <p className="text-sm leading-relaxed text-paper/50">{s.ai}</p>
-              </div>
-
-              {/* Me line */}
-              <div className="md:col-span-4 flex gap-3">
-                <span className="meta !text-accent-soft shrink-0 pt-0.5">Me</span>
-                <p className="text-sm leading-relaxed text-paper/85">{s.me}</p>
-              </div>
-            </motion.div>
+          {stages.map((s) => (
+            <StageRow key={s.num} stage={s} />
           ))}
         </div>
 

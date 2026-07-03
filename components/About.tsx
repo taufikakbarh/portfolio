@@ -1,9 +1,37 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import RevealWords, { type Segment } from "./RevealWords";
 import SectionMark from "./SectionMark";
+
+/** Counts 0 → n when in view, easing out so the last digits land slow. */
+function CountUp({ value, suffix, start }: { value: number; suffix: string; start: boolean }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? value : 0);
+
+  useEffect(() => {
+    if (!start || reduce) return;
+    const duration = 1400;
+    let raf: number;
+    let t0: number;
+    const tick = (t: number) => {
+      if (!t0) t0 = t;
+      const p = Math.min(1, (t - t0) / duration);
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [start, reduce, value]);
+
+  return (
+    <>
+      {n}
+      {suffix}
+    </>
+  );
+}
 
 const aboutSegments: Segment[] = [
   { text: "I'm Taufik. Ten years in, I've learned the hard part was never" },
@@ -65,12 +93,12 @@ export default function About() {
             </a>
           </div>
 
-          {/* Stats */}
+          {/* Stats — count up when they enter view */}
           <div className="flex gap-12 md:gap-16">
             {[
-              { value: "10+", label: "Years exp." },
-              { value: "50+", label: "Projects" },
-              { value: "3", label: "Teams led" },
+              { value: 10, suffix: "+", label: "Years exp." },
+              { value: 50, suffix: "+", label: "Projects" },
+              { value: 3, suffix: "", label: "Teams led" },
             ].map((s, i) => (
               <motion.div
                 key={s.label}
@@ -79,8 +107,8 @@ export default function About() {
                 transition={{ delay: 0.35 + i * 0.08 }}
                 className="flex flex-col gap-1.5"
               >
-                <span className="font-extrabold italic text-4xl md:text-5xl text-accent leading-none tracking-tight">
-                  {s.value}
+                <span className="font-extrabold italic text-4xl md:text-5xl text-accent leading-none tracking-tight tabular-nums">
+                  <CountUp value={s.value} suffix={s.suffix} start={isInView} />
                 </span>
                 <span className="meta">{s.label}</span>
               </motion.div>

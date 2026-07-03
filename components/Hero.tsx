@@ -1,10 +1,130 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import Magnetic from "./Magnetic";
 import { useLoading } from "./LoadingProvider";
+
+/**
+ * X-ray layer — hover the hero and a flashlight around the cursor
+ * reveals the section's own source code sitting behind the paper.
+ * Behind the taste, there's code. Mouse position drives two CSS vars
+ * directly on the element (no re-renders); fine-pointer devices only.
+ */
+const HERO_SOURCE = `<section class="hero bg-paper">
+  <Eyebrow status="available" location="Jakarta / Remote" />
+
+  <h1 class="font-extrabold tracking-tight">
+    <MaskReveal delay={0.25}>Code moves fast now.</MaskReveal>
+    <MaskReveal delay={0.35}>
+      <Scramble text="Taste doesn't." />   {/* noise → signal */}
+    </MaskReveal>
+    <MaskReveal delay={0.45}>I bring both.</MaskReveal>
+  </h1>
+
+  <p class="max-w-md text-ink/60">
+    Ten years of frontend craft, now with AI running in the
+    loop. Brainstorm → design → both ends of the stack → ship.
+    The judgment stays human.
+  </p>
+
+  <nav class="cta-row">
+    <Magnetic><a href="#work">See the work →</a></Magnetic>
+    <Magnetic><a href="#contact">Say hello</a></Magnetic>
+  </nav>
+
+  <ThumbnailStrip projects={["rumkraf", "alprido", "lot-quest"]} />
+</section>
+
+{/* you found the layer behind the paper. hi. */}
+`;
+
+function XrayLayer({ layerRef }: { layerRef: React.RefObject<HTMLDivElement> }) {
+  return (
+    // Sits above the paper, below the content. pointer-events-none — the
+    // section tracks the mouse and drives this layer's CSS vars.
+    <div
+      ref={layerRef}
+      aria-hidden="true"
+      className="xray-layer absolute inset-0 z-0 pointer-events-none opacity-0 transition-opacity duration-300 overflow-hidden"
+      style={{
+        maskImage:
+          "radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), black 0%, black 55%, transparent 100%)",
+        WebkitMaskImage:
+          "radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), black 0%, black 55%, transparent 100%)",
+      }}
+    >
+      {/* Two columns so the flashlight finds code on both halves */}
+      <div className="flex justify-between gap-16 px-6 md:px-12 pt-24">
+        <pre className="font-mono text-[11px] md:text-[12px] leading-[1.7] text-ink/45 select-none whitespace-pre">
+          {HERO_SOURCE}
+          {HERO_SOURCE}
+        </pre>
+        <pre className="hidden lg:block font-mono text-[11px] md:text-[12px] leading-[1.7] text-ink/45 select-none whitespace-pre -mt-10">
+          {HERO_SOURCE}
+          {HERO_SOURCE}
+        </pre>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Decode effect — the line resolves from machine noise into the words,
+ * left to right. On-thesis: AI generates the static, taste picks the
+ * signal. Runs once, right after the mask reveal lands.
+ */
+const GLYPHS = "!<>-_/[]{}—=+*^?#";
+
+function Scramble({ text, start, delay }: { text: string; start: boolean; delay: number }) {
+  const reduce = useReducedMotion();
+  // Server renders the real text (SEO, no-JS); the mask keeps it hidden
+  // until the loader ends, so we can swap to noise on mount unseen.
+  const [display, setDisplay] = useState(text);
+
+  const noise = (resolved: number) =>
+    text
+      .split("")
+      .map((ch, i) =>
+        i < resolved || ch === " " || ch === "'"
+          ? ch
+          : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+      )
+      .join("");
+
+  // Pre-scramble immediately on mount — the line slides up as noise,
+  // never as the finished words.
+  useEffect(() => {
+    if (!reduce) setDisplay(noise(0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduce]);
+
+  useEffect(() => {
+    if (!start || reduce) return;
+    const steps = 28;
+    let step = 0;
+    let interval: ReturnType<typeof setInterval>;
+    const timeout = setTimeout(() => {
+      interval = setInterval(() => {
+        step++;
+        setDisplay(noise(Math.floor((text.length * step) / steps)));
+        if (step >= steps) {
+          setDisplay(text);
+          clearInterval(interval);
+        }
+      }, 45);
+    }, delay);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start, reduce, text, delay]);
+
+  return <>{display}</>;
+}
 
 const MotionLink = motion.create(Link);
 
@@ -23,8 +143,28 @@ const thumbnails = [
 
 export default function Hero() {
   const { loading } = useLoading();
+  const xrayRef = useRef<HTMLDivElement>(null);
+
+  const onXrayMove = (e: React.MouseEvent) => {
+    const el = xrayRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    el.style.opacity = "1";
+  };
+
+  const onXrayLeave = () => {
+    if (xrayRef.current) xrayRef.current.style.opacity = "0";
+  };
+
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-paper">
+    <section
+      onMouseMove={onXrayMove}
+      onMouseLeave={onXrayLeave}
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-paper"
+    >
+      <XrayLayer layerRef={xrayRef} />
       <div className="relative z-10 max-w-8xl mx-auto px-6 md:px-12 w-full pt-28 pb-10 flex flex-col min-h-screen">
 
         {/* Eyebrow */}
@@ -45,7 +185,9 @@ export default function Hero() {
         <h1 className="mb-10 font-extrabold text-[clamp(32px,8.6vw,122px)] leading-[0.95] tracking-[-0.045em] text-ink">
           {[
             <span key="1">Code moves fast now.</span>,
-            <span key="2" className="italic text-accent">Taste doesn&apos;t.</span>,
+            <span key="2" className="italic text-accent">
+              <Scramble text="Taste doesn't." start={!loading} delay={600} />
+            </span>,
             <span key="3">I bring both.</span>,
           ].map((line, i) => (
             <span key={i} className="block overflow-hidden py-[0.1em] -my-[0.1em]">
