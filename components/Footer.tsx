@@ -1,7 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useRef, useState } from "react";
 import { siteConfig } from "@/lib/site";
+
+const GLYPHS = "!<>-_/[]{}=+*^?#";
+const MARK = "Toph";
 
 const columns = [
   {
@@ -24,6 +28,35 @@ const columns = [
 ];
 
 export default function Footer() {
+  const [mark, setMark] = useState(MARK);
+  const scrambling = useRef(false);
+
+  // The hero's decode, at billboard scale
+  const scramble = () => {
+    if (scrambling.current) return;
+    scrambling.current = true;
+    let step = 0;
+    const steps = 10;
+    const iv = setInterval(() => {
+      step++;
+      setMark(
+        step >= steps
+          ? MARK
+          : MARK.split("")
+              .map((ch, i) =>
+                i < (step / steps) * MARK.length
+                  ? ch
+                  : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+              )
+              .join("")
+      );
+      if (step >= steps) {
+        clearInterval(iv);
+        scrambling.current = false;
+      }
+    }, 50);
+  };
+
   return (
     <footer className="bg-ink px-2 md:px-3 pb-2 md:pb-3 pt-14 md:pt-20">
       {/* Inverted paper card — the light island on ink */}
@@ -70,13 +103,15 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Giant wordmark — bottom-left, cropped at the card's edge */}
+        {/* Giant wordmark — bottom-left, cropped at the card's edge.
+            Hover glitches it: the hero's decode, at billboard scale. */}
         <div className="px-4 md:px-8 overflow-hidden leading-none select-none">
           <span
-            className="block font-extrabold text-ink tracking-[-0.05em] leading-[0.78] whitespace-nowrap -mb-[0.06em]"
-            style={{ fontSize: "clamp(72px, 16.5vw, 280px)" }}
+            onMouseEnter={scramble}
+            className="block w-fit font-extrabold text-ink hover:text-accent tracking-[-0.05em] leading-[0.78] whitespace-nowrap -mb-[0.06em] transition-colors duration-300 cursor-default"
+            style={{ fontSize: "clamp(96px, 21vw, 340px)" }}
           >
-            Taufik
+            {mark}
             <span className="align-super font-mono font-normal text-ink/40 text-[0.12em] tracking-normal ml-2">
               ™
             </span>
