@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  --background: #f5f3ee; /* paper */
+  --foreground: #0a0a0a; /* ink */
+  --accent: #0034ff; /* electric blue */
+  --rule: rgba(10, 10, 10, 0.14); /* hairline grid rules */
 }
 
 * {
@@ -52,62 +54,57 @@ body {
   overflow-x: clip;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar — ink on paper */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f0f0f0;
+  background: #e8e5dd;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3b0764;
-  border-radius: 3px;
+  background: #0a0a0a;
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7e22ce;
+  background: #0034ff;
 }
 
-/* Selection */
+/* Selection — the accent finally earns its moment */
 ::selection {
-  background: #7e22ce;
-  color: #fff;
+  background: #0034ff;
+  color: #f5f3ee;
 }
 
-@keyframes glowPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.72; transform: scale(0.97); }
+/* Hero x-ray layer — fine pointers only (no stuck flashlight on touch) */
+.xray-layer {
+  display: none;
 }
-
-@keyframes glowDrift {
-  0%, 100% { transform: translateX(0px) translateY(0px); }
-  33% { transform: translateX(12px) translateY(-8px); }
-  66% { transform: translateX(-10px) translateY(6px); }
+@media (pointer: fine) {
+  .xray-layer {
+    display: block;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
-  .gradient-text {
-    background: linear-gradient(135deg, #c084fc, #a855f7, #818cf8);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* Vertical hairline grid rules for the spec-sheet look */
+  .rule-t {
+    border-top: 1px solid var(--rule);
   }
-  .glow-purple {
-    box-shadow: 0 0 40px rgba(168, 85, 247, 0.15);
+  .rule-b {
+    border-bottom: 1px solid var(--rule);
   }
-  .border-subtle {
-    border-color: rgba(255, 255, 255, 0.08);
+  .rule-l {
+    border-left: 1px solid var(--rule);
   }
-  .animate-glow-pulse {
-    animation: glowPulse 5s ease-in-out infinite;
-  }
-  .animate-glow-drift {
-    animation: glowDrift 12s ease-in-out infinite;
-  }
-  .dot-grid {
-    background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
-    background-size: 28px 28px;
+  /* Mono metadata label — the recurring editorial voice */
+  .meta {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(10, 10, 10, 0.5);
   }
 }

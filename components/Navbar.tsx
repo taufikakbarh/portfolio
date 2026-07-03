@@ -1,26 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import Magnetic from "./Magnetic";
 
 const links = [
   { label: "About", href: "#about" },
+  { label: "Method", href: "#ai" },
+  { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
-  { label: "Stack", href: "#stack" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
 
+const GLYPHS = "!<>-_/[]{}=+*^?#";
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const [logo, setLogo] = useState("TAH");
+  const scrambling = useRef(false);
+
+  // Scroll progress — the thin blue line along the bar's bottom edge
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Active section — a middle-of-viewport band decides which link is lit
+  useEffect(() => {
+    const sections = links
+      .map((l) => document.getElementById(l.href.slice(1)))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Logo micro-scramble on hover — the hero's decode, in miniature
+  const scrambleLogo = () => {
+    if (scrambling.current) return;
+    scrambling.current = true;
+    let step = 0;
+    const steps = 8;
+    const iv = setInterval(() => {
+      step++;
+      setLogo(
+        step >= steps
+          ? "TAH"
+          : "TAH"
+              .split("")
+              .map((ch, i) =>
+                i < (step / steps) * 3 ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+              )
+              .join("")
+      );
+      if (step >= steps) {
+        clearInterval(iv);
+        scrambling.current = false;
+      }
+    }, 50);
+  };
 
   return (
     <>
@@ -29,40 +83,63 @@ export default function Navbar() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled ? "bg-white/80 backdrop-blur-md" : "bg-transparent"
+          scrolled ? "bg-paper/85 backdrop-blur-md" : "bg-transparent"
         }`}
       >
-        {/* Soft fading underline */}
+        {/* Hairline underline */}
         <div
-          className={`absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent transition-opacity duration-500 ${
+          className={`absolute bottom-0 left-0 right-0 h-px bg-ink/10 transition-opacity duration-500 ${
             scrolled ? "opacity-100" : "opacity-0"
           }`}
         />
+        {/* Scroll progress */}
+        <motion.div
+          style={{ scaleX: progress }}
+          className="absolute bottom-0 left-0 right-0 h-px bg-accent origin-left"
+        />
+
         <div className="max-w-8xl mx-auto px-6 md:px-12 h-16 flex items-center justify-between">
           <a
             href="#"
-            className="text-xl font-bold tracking-tight text-black/90 hover:text-black transition-colors leading-none"
+            onMouseEnter={scrambleLogo}
+            className="font-mono text-xl font-bold tracking-tight text-ink transition-colors leading-none w-12"
           >
-            T<span className="italic text-purple-600">A</span>H
+            {logo === "TAH" ? (
+              <>
+                T<span className="italic text-accent">A</span>H
+              </>
+            ) : (
+              logo
+            )}
           </a>
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-8">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-black/50 hover:text-black transition-colors tracking-wide"
-              >
-                {link.label}
-              </a>
-            ))}
+            {links.map((link) => {
+              const on = active === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`relative text-sm transition-colors tracking-wide ${
+                    on ? "text-ink" : "text-ink/50 hover:text-ink"
+                  }`}
+                >
+                  <span
+                    className={`absolute -left-3 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-accent transition-all duration-300 ${
+                      on ? "opacity-100 scale-100" : "opacity-0 scale-0"
+                    }`}
+                  />
+                  {link.label}
+                </a>
+              );
+            })}
             <Magnetic className="inline-block">
               <a
                 href="#contact"
-                className="inline-block text-sm border border-purple-600/50 text-purple-700 hover:bg-purple-600/10 px-4 py-1.5 rounded-full transition-all duration-200"
+                className="inline-block text-sm border border-accent/50 text-accent hover:bg-accent hover:text-white px-4 py-1.5 rounded-full transition-all duration-200"
               >
-                Hire Me
+                Hire me
               </a>
             </Magnetic>
           </nav>
@@ -73,9 +150,9 @@ export default function Navbar() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
-            <span className={`block h-px w-6 bg-black/70 transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`block h-px w-6 bg-black/70 transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`} />
-            <span className={`block h-px w-6 bg-black/70 transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+            <span className={`block h-px w-6 bg-ink/70 transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+            <span className={`block h-px w-6 bg-ink/70 transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`} />
+            <span className={`block h-px w-6 bg-ink/70 transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
           </button>
         </div>
       </motion.header>
@@ -88,7 +165,7 @@ export default function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="fixed inset-0 z-40 bg-white flex flex-col items-center justify-center gap-8"
+            className="fixed inset-0 z-40 bg-paper flex flex-col items-center justify-center gap-8"
           >
             {links.map((link, i) => (
               <motion.a
@@ -98,7 +175,9 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.07 }}
-                className="text-3xl font-medium text-black/80 hover:text-black transition-colors"
+                className={`text-3xl font-bold tracking-tight transition-colors ${
+                  active === link.href ? "italic text-accent" : "text-ink/80 hover:text-accent"
+                }`}
               >
                 {link.label}
               </motion.a>

@@ -62,9 +62,6 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
       transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
       onAnimationComplete={() => exit && setGone(true)}
     >
-      {/* faint purple glow */}
-      <div className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-purple-700/20 blur-[120px] pointer-events-none" />
-
       {/* Top row */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -72,8 +69,8 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
         transition={{ duration: 0.5, delay: exit ? 0 : 0.1 }}
         className="relative flex items-center justify-between"
       >
-        <span className="text-2xl font-bold tracking-tight text-white leading-none">
-          T<span className="italic text-purple-400">A</span>H
+        <span className="text-2xl font-bold tracking-tight text-paper leading-none">
+          T<span className="italic text-accent-soft">A</span>H
         </span>
         <span className="font-mono text-[10px] tracking-[0.25em] text-white/40 uppercase">
           Portfolio © 2026
@@ -95,14 +92,14 @@ export default function Loader({ onReveal }: { onReveal: () => void }) {
         {/* progress line */}
         <div className="h-px w-full bg-white/12 mb-6 overflow-hidden">
           <div
-            className="h-full bg-white origin-left"
+            className="h-full bg-accent-soft origin-left"
             style={{ transform: `scaleX(${count / 100})` }}
           />
         </div>
 
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-white text-base sm:text-lg md:text-2xl font-semibold tracking-tight leading-tight">
+            <div className="text-white text-base sm:text-lg md:text-2xl tracking-tight leading-tight">
               Taufik Akbar Hidayat
             </div>
             <div className="font-mono text-[10px] sm:text-[11px] text-white/40 mt-1.5 sm:mt-2">

@@ -14,7 +14,7 @@ export default function Contact({ seamless = false }: { seamless?: boolean }) {
       ref={ref}
       // `seamless` (detail pages) drops the rounded top + margin so it flows
       // straight out of the dark "Next Project" block above it.
-      className={`pt-24 md:pt-36 relative overflow-hidden bg-[#0a0a0a] ${
+      className={`pt-24 md:pt-36 relative overflow-hidden bg-ink ${
         seamless ? "" : "mt-10 rounded-t-[2rem] md:rounded-t-[3rem]"
       }`}
     >
@@ -22,7 +22,7 @@ export default function Contact({ seamless = false }: { seamless?: boolean }) {
       <div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[55%] pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse 90% 60% at 50% 110%, rgba(120, 40, 210, 0.28) 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse 90% 60% at 50% 110%, rgba(0, 52, 255, 0.22) 0%, transparent 70%)`,
         }}
       />
 
@@ -32,9 +32,9 @@ export default function Contact({ seamless = false }: { seamless?: boolean }) {
         <motion.span
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
-          className="font-mono text-[10px] tracking-[0.22em] text-white/30 uppercase block mb-10"
+          className="meta !text-paper/35 block mb-10"
         >
-          06 / Contact
+          08 / Contact
         </motion.span>
 
         {/* Heading */}
@@ -42,11 +42,11 @@ export default function Contact({ seamless = false }: { seamless?: boolean }) {
           initial={{ opacity: 0, y: 28 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="text-4xl sm:text-5xl md:text-[clamp(44px,6vw,76px)] font-bold text-white leading-tight mb-5 max-w-3xl"
+          className="font-extrabold text-4xl sm:text-5xl md:text-[clamp(44px,6vw,76px)] text-paper leading-[1.02] tracking-[-0.03em] mb-5 max-w-3xl"
         >
-          Let&apos;s build something
+          Got something
           <br />
-          <span className="gradient-text">worth building.</span>
+          <span className="italic text-accent-soft">worth building?</span>
         </motion.h2>
 
         {/* Subtext */}
@@ -54,31 +54,35 @@ export default function Contact({ seamless = false }: { seamless?: boolean }) {
           initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="text-white/40 text-sm md:text-base mb-10"
+          className="text-paper/45 text-sm md:text-base mb-10"
         >
-          Available for freelance projects and full-time remote roles.
+          Freelance projects or full-time remote — one email, and I reply
+          within a business day.
         </motion.p>
 
-        {/* CTA + socials row */}
+        {/* The monument — the email address IS the CTA */}
+        <motion.a
+          href="mailto:workwithtoph@gmail.com"
+          initial={{ opacity: 0, y: 24 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.3, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="group block w-fit max-w-full mb-12 md:mb-16"
+        >
+          <span className="block font-extrabold tracking-[-0.04em] leading-[1.1] text-[clamp(22px,5.4vw,84px)] text-paper group-hover:text-accent-soft border-b border-paper/20 group-hover:border-accent-soft pb-3 md:pb-4 transition-colors duration-300 break-all sm:break-normal">
+            workwithtoph@gmail.com
+            <span className="inline-block ml-2 md:ml-5 text-paper/40 group-hover:text-accent-soft transition-all duration-300 group-hover:translate-x-2 group-hover:-translate-y-1">
+              ↗
+            </span>
+          </span>
+        </motion.a>
+
+        {/* Socials row */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.3, duration: 0.6 }}
+          transition={{ delay: 0.45, duration: 0.6 }}
           className="flex flex-wrap items-center gap-5 mb-20 md:mb-28"
         >
-          <a
-            href="mailto:workwithtoph@gmail.com"
-            className="inline-flex items-center gap-3 bg-purple-600 hover:bg-purple-500 text-white font-medium px-7 py-3.5 rounded-full text-sm transition-all duration-200 group"
-          >
-            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            workwithtoph@gmail.com
-            <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </a>
-
           <div className="flex items-center gap-5">
             <a href="https://github.com/taufikakbarh" target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-2 text-sm text-white/35 hover:text-white transition-colors"

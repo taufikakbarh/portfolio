@@ -1,13 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import { Inter_Tight, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/site";
 import Cursor from "@/components/Cursor";
 import RouteTransition from "@/components/RouteTransition";
 
+// One-family system — weight does the talking, true italics carry the accent
 const interTight = Inter_Tight({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-inter-tight",
+  display: "swap",
+});
+
+// Real monospace for labels / metadata / spec-sheet detail
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
@@ -97,7 +107,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={interTight.variable}>
+    <html
+      lang="en"
+      className={`${interTight.variable} ${plexMono.variable}`}
+    >
       <body className="antialiased">
         <RouteTransition />
         <Cursor />
