@@ -6,6 +6,40 @@ export const alt = `${siteConfig.name} — ${siteConfig.jobTitle}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const INK = "#0A0A0A";
+const PAPER = "#F5F3EE";
+const ACCENT = "#0034FF";
+
+/** Registration cross — the site's crop-mark motif */
+function Cross() {
+  return (
+    <div style={{ display: "flex", position: "relative", width: 18, height: 18 }}>
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 8,
+          top: 0,
+          width: 2,
+          height: 18,
+          background: "rgba(10,10,10,0.3)",
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 0,
+          top: 8,
+          width: 18,
+          height: 2,
+          background: "rgba(10,10,10,0.3)",
+        }}
+      />
+    </div>
+  );
+}
+
 export default async function OpengraphImage() {
   const [interTightMedium, interTightMediumItalic] = await Promise.all([
     fetch(new URL("./InterTight-Medium.ttf", import.meta.url)).then((res) =>
@@ -25,144 +59,134 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0a0a0a",
-          padding: "80px",
-          position: "relative",
-          fontFamily: "sans-serif",
+          background: PAPER,
+          padding: "64px 72px",
+          fontFamily: "Inter Tight",
         }}
       >
-        {/* Purple glow */}
+        {/* Top row: crosses + monogram + availability */}
         <div
           style={{
-            position: "absolute",
-            bottom: "-280px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "1000px",
-            height: "700px",
-            background:
-              "radial-gradient(ellipse at center, rgba(147,51,234,0.45) 0%, rgba(147,51,234,0.10) 45%, transparent 70%)",
             display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
           }}
-        />
-
-        {/* Top row: monogram + label */}
-        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          <div
-            style={{
-              width: "72px",
-              height: "72px",
-              borderRadius: "18px",
-              background: "#9333ea",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-              fontSize: "34px",
-              fontFamily: "Inter Tight",
-              fontWeight: 500,
-              letterSpacing: "-2px",
-            }}
-          >
-            <span style={{ display: "flex" }}>T</span>
-            <span style={{ display: "flex", fontStyle: "italic" }}>A</span>
-            <span style={{ display: "flex" }}>H</span>
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            <Cross />
+            <div
+              style={{
+                display: "flex",
+                color: INK,
+                fontSize: 30,
+                fontWeight: 500,
+                letterSpacing: "-1px",
+              }}
+            >
+              <span style={{ display: "flex" }}>T</span>
+              <span style={{ display: "flex", fontStyle: "italic", color: ACCENT }}>A</span>
+              <span style={{ display: "flex" }}>H</span>
+            </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              color: "rgba(255,255,255,0.45)",
-              fontSize: "20px",
-              letterSpacing: "6px",
-              textTransform: "uppercase",
-            }}
-          >
-            Portfolio
+
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                color: "rgba(10,10,10,0.5)",
+                fontSize: 19,
+                letterSpacing: "3px",
+                textTransform: "uppercase",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  width: 12,
+                  height: 12,
+                  borderRadius: 12,
+                  background: ACCENT,
+                }}
+              />
+              Available — Jakarta / Remote
+            </div>
+            <Cross />
           </div>
         </div>
 
-        {/* Headline */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-          <div
-            style={{
-              display: "flex",
-              color: "#ffffff",
-              fontSize: "82px",
-              fontWeight: 700,
-              lineHeight: 1.05,
-              letterSpacing: "-2px",
-            }}
-          >
-            {siteConfig.name}
+        {/* The thesis */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            color: INK,
+            fontSize: 92,
+            fontWeight: 500,
+            lineHeight: 1.02,
+            letterSpacing: "-4px",
+          }}
+        >
+          <div style={{ display: "flex" }}>Code moves fast now.</div>
+          <div style={{ display: "flex", fontStyle: "italic", color: ACCENT }}>
+            Taste doesn&apos;t.
           </div>
+          <div style={{ display: "flex" }}>I bring both.</div>
+        </div>
+
+        {/* Bottom rule + meta */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 24,
+          }}
+        >
           <div
             style={{
               display: "flex",
+              width: "100%",
+              height: 2,
+              background: "rgba(10,10,10,0.14)",
+            }}
+          />
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
               alignItems: "center",
-              gap: "18px",
-              color: "rgba(255,255,255,0.7)",
-              fontSize: "34px",
-              fontWeight: 500,
             }}
           >
             <div
               style={{
-                width: "44px",
-                height: "4px",
-                borderRadius: "2px",
-                background: "#9333ea",
                 display: "flex",
+                color: INK,
+                fontSize: 26,
+                fontWeight: 500,
               }}
-            />
-            {siteConfig.jobTitle}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              color: "rgba(255,255,255,0.4)",
-              fontSize: "26px",
-              fontWeight: 400,
-            }}
-          >
-            React · Next.js · TypeScript — 10+ years building frontends that last
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          {/* CTA pill */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "14px",
-              background: "#9333ea",
-              color: "#ffffff",
-              fontSize: "26px",
-              fontWeight: 500,
-              padding: "18px 34px",
-              borderRadius: "999px",
-            }}
-          >
-            Let&apos;s work together
-            <div style={{ display: "flex", fontSize: "28px" }}>→</div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              color: "rgba(255,255,255,0.35)",
-              fontSize: "24px",
-              fontWeight: 500,
-            }}
-          >
-            workwithtoph.xyz · Jakarta
+            >
+              {siteConfig.name}
+              <span
+                style={{
+                  display: "flex",
+                  color: "rgba(10,10,10,0.45)",
+                  marginLeft: 16,
+                }}
+              >
+                — {siteConfig.jobTitle}, AI in the loop
+              </span>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                color: ACCENT,
+                fontSize: 24,
+                fontWeight: 500,
+              }}
+            >
+              workwithtoph.xyz
+            </div>
           </div>
         </div>
       </div>
