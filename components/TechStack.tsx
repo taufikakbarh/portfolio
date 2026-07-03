@@ -1,56 +1,105 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import SectionHeader from "./SectionHeader";
 
-type Cat = "frontend" | "backend" | "design" | "ai";
-
 /**
- * The periodic table of tools — a dense brutalist grid where every tool
- * is a numbered cell. Hover the legend to isolate a craft; hover a cell
- * and it inverts to ink (AI cells invert to electric blue — they're the
- * new elements in the table).
+ * The stack as source code — an ink editor panel rendering
+ * `taufik.stack.ts`. Every tool is a line; every line gets a human
+ * aside as its comment. The AI block is highlighted in electric blue.
  */
-const tools: { name: string; abbr: string; cat: Cat }[] = [
-  // Frontend
-  { name: "React", abbr: "Re", cat: "frontend" },
-  { name: "Next.js", abbr: "Nx", cat: "frontend" },
-  { name: "TypeScript", abbr: "Ts", cat: "frontend" },
-  { name: "Vue", abbr: "Vu", cat: "frontend" },
-  { name: "Angular", abbr: "Ng", cat: "frontend" },
-  { name: "Tailwind", abbr: "Tw", cat: "frontend" },
-  { name: "SASS", abbr: "Sa", cat: "frontend" },
-  // Backend
-  { name: "Node.js", abbr: "Nd", cat: "backend" },
-  { name: "Supabase", abbr: "Sb", cat: "backend" },
-  { name: "Firebase", abbr: "Fb", cat: "backend" },
-  { name: "AWS", abbr: "Aw", cat: "backend" },
-  { name: "REST APIs", abbr: "Ap", cat: "backend" },
-  { name: "Git", abbr: "Gt", cat: "backend" },
-  // Design
-  { name: "Figma", abbr: "Fg", cat: "design" },
-  { name: "Framer", abbr: "Fr", cat: "design" },
-  { name: "UI/UX", abbr: "Ux", cat: "design" },
-  { name: "Design Systems", abbr: "Ds", cat: "design" },
-  // AI
-  { name: "Claude Code", abbr: "Cc", cat: "ai" },
-  { name: "Cursor", abbr: "Cu", cat: "ai" },
-  { name: "Copilot", abbr: "Cp", cat: "ai" },
-  { name: "ChatGPT", abbr: "Gp", cat: "ai" },
+type Line =
+  | { kind: "comment"; text: string }
+  | { kind: "blank" }
+  | { kind: "open"; name: string; ai?: boolean }
+  | { kind: "close" }
+  | { kind: "entry"; key: string; value: string; note: string; ai?: boolean };
+
+const lines: Line[] = [
+  { kind: "comment", text: "// taufik.stack.ts" },
+  { kind: "comment", text: "// ten years of dependencies, zero regrets (mostly)" },
+  { kind: "blank" },
+  { kind: "open", name: "frontend" },
+  { kind: "entry", key: "react", value: "daily driver", note: "// where it all started" },
+  { kind: "entry", key: "nextjs", value: "default choice", note: "// this site included" },
+  { kind: "entry", key: "typescript", value: "non-negotiable", note: "// any is a code smell" },
+  { kind: "entry", key: "vue", value: "fluent", note: "// when the team says so" },
+  { kind: "entry", key: "angular", value: "survived", note: "// and have the scars" },
+  { kind: "entry", key: "tailwind", value: "believer", note: "// utility-first, ego last" },
+  { kind: "close" },
+  { kind: "blank" },
+  { kind: "open", name: "backend" },
+  { kind: "entry", key: "nodejs", value: "the other half", note: "// same language, no excuses" },
+  { kind: "entry", key: "supabase", value: "current favorite", note: "// postgres with manners" },
+  { kind: "entry", key: "firebase", value: "battle-tested", note: "// shipped, scaled, survived" },
+  { kind: "entry", key: "aws", value: "when it counts", note: "// respect the bill" },
+  { kind: "entry", key: "rest", value: "lingua franca", note: "// boring on purpose" },
+  { kind: "close" },
+  { kind: "blank" },
+  { kind: "open", name: "design" },
+  { kind: "entry", key: "figma", value: "second home", note: "// where taste gets drafted" },
+  { kind: "entry", key: "framer", value: "for the feel", note: "// motion is a feature" },
+  { kind: "entry", key: "designSystems", value: "the long game", note: "// consistency compounds" },
+  { kind: "close" },
+  { kind: "blank" },
+  { kind: "open", name: "ai", ai: true },
+  { kind: "entry", key: "claudeCode", value: "pair programmer", note: "// types faster than me", ai: true },
+  { kind: "entry", key: "cursor", value: "in rotation", note: "// speed where it's safe", ai: true },
+  { kind: "entry", key: "copilot", value: "background hum", note: "// autocomplete, upgraded", ai: true },
+  { kind: "entry", key: "judgment", value: "still mine", note: "// not for sale", ai: true },
+  { kind: "close" },
 ];
 
-const legend: { key: Cat; label: string; count: number }[] = [
-  { key: "frontend", label: "Frontend", count: tools.filter((t) => t.cat === "frontend").length },
-  { key: "backend", label: "Backend", count: tools.filter((t) => t.cat === "backend").length },
-  { key: "design", label: "Design", count: tools.filter((t) => t.cat === "design").length },
-  { key: "ai", label: "AI", count: tools.filter((t) => t.cat === "ai").length },
-];
+function CodeLine({ line, num }: { line: Line; num: number }) {
+  const n = (
+    <span className="w-8 md:w-10 shrink-0 text-right pr-4 select-none font-mono text-[11px] text-paper/20 group-hover:text-paper/40 transition-colors">
+      {String(num).padStart(2, "0")}
+    </span>
+  );
+
+  return (
+    <div className="group flex items-baseline px-4 md:px-6 py-[3px] hover:bg-paper/[0.04] transition-colors duration-150 font-mono text-[12.5px] md:text-[13.5px] leading-relaxed whitespace-nowrap">
+      {n}
+      {line.kind === "blank" && <span>&nbsp;</span>}
+
+      {line.kind === "comment" && (
+        <span className="text-paper/30 italic">{line.text}</span>
+      )}
+
+      {line.kind === "open" && (
+        <span>
+          <span className="text-accent-soft">export const</span>{" "}
+          <span className={line.ai ? "italic text-accent-soft font-medium" : "text-paper"}>
+            {line.name}
+          </span>
+          <span className="text-paper/40"> = {"{"}</span>
+        </span>
+      )}
+
+      {line.kind === "close" && <span className="text-paper/40">{"};"}</span>}
+
+      {line.kind === "entry" && (
+        <span className="flex items-baseline min-w-0">
+          <span className="pl-6" />
+          <span className={line.ai ? "italic text-accent-soft" : "text-paper/85"}>
+            {line.key}
+          </span>
+          <span className="text-paper/40">:&nbsp;</span>
+          <span className="text-paper/60">&quot;{line.value}&quot;</span>
+          <span className="text-paper/40">,</span>
+          <span className="pl-4 text-paper/25 group-hover:text-paper/70 italic transition-colors duration-200">
+            {line.note}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function TechStack() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
-  const [focus, setFocus] = useState<Cat | null>(null);
 
   return (
     <section id="stack" ref={ref} className="py-24 md:py-32 relative bg-paper">
@@ -61,7 +110,7 @@ export default function TechStack() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 md:mb-14">
           <SectionHeader
             label="05 / Stack"
-            title="The tools"
+            title="Written in the language"
             accent="I think in."
             isInView={isInView}
           />
@@ -71,110 +120,63 @@ export default function TechStack() {
             transition={{ delay: 0.2 }}
             className="text-ink/50 text-sm max-w-xs md:text-right leading-relaxed"
           >
-            Twenty-one elements, four crafts. The blue ones weren&apos;t on this
-            table two years ago.
+            The whole stack, one file. Hover a line — the comments are where
+            the honesty lives.
           </motion.p>
         </div>
 
-        {/* Legend — hover to isolate a craft */}
+        {/* Editor panel */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 32 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="flex flex-wrap gap-x-7 gap-y-2 mb-6"
-          onMouseLeave={() => setFocus(null)}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-2xl bg-ink text-paper overflow-hidden shadow-[0_32px_80px_-32px_rgba(10,10,10,0.4)]"
         >
-          {legend.map((l) => (
-            <button
-              key={l.key}
-              onMouseEnter={() => setFocus(l.key)}
-              onFocus={() => setFocus(l.key)}
-              onBlur={() => setFocus(null)}
-              onClick={() => setFocus(focus === l.key ? null : l.key)}
-              className={`meta flex items-center gap-2 transition-colors duration-200 ${
-                focus === l.key
-                  ? l.key === "ai"
-                    ? "!text-accent"
-                    : "!text-ink"
-                  : ""
-              }`}
-            >
-              <span
-                className={`w-2 h-2 ${l.key === "ai" ? "bg-accent" : "bg-ink"} ${
-                  focus && focus !== l.key ? "opacity-20" : ""
-                } transition-opacity duration-200`}
-              />
-              {l.label}
-              <sup className="font-mono text-[9px] -ml-1">{l.count}</sup>
-            </button>
-          ))}
-        </motion.div>
+          {/* Chrome bar */}
+          <div className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-paper/10">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-paper/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-paper/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-accent" />
+            </div>
+            <span className="font-mono text-[11px] text-paper/45">taufik.stack.ts</span>
+            <span className="font-mono text-[10px] text-paper/25 hidden sm:block">
+              UTF-8 · TypeScript
+            </span>
+          </div>
 
-        {/* The table — hairline grid, collapsed borders */}
-        <div className="border-t border-l border-ink/15 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {tools.map((t, i) => {
-            const dimmed = focus !== null && t.cat !== focus;
-            const isAi = t.cat === "ai";
-            return (
+          {/* Code — staggered line reveal */}
+          <div className="py-4 overflow-x-auto">
+            {lines.map((line, i) => (
               <motion.div
-                key={t.name}
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: dimmed ? 0.18 : 1 } : {}}
-                transition={{
-                  opacity: { duration: 0.3 },
-                  default: { delay: 0.25 + i * 0.03, duration: 0.5 },
-                }}
-                className={`group relative aspect-square border-r border-b border-ink/15 p-3 md:p-4 flex flex-col justify-between cursor-default transition-colors duration-200 ${
-                  isAi
-                    ? "hover:bg-accent hover:border-accent"
-                    : "hover:bg-ink hover:border-ink"
-                }`}
+                key={i}
+                initial={{ opacity: 0, x: -8 }}
+                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                transition={{ delay: 0.25 + i * 0.035, duration: 0.35 }}
               >
-                {/* Index + category dot */}
-                <div className="flex items-start justify-between">
-                  <span className="font-mono text-[10px] text-ink/35 group-hover:text-white/50 transition-colors duration-200">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${isAi ? "bg-accent" : "bg-ink/25"} group-hover:bg-white/60 transition-colors duration-200`}
-                  />
-                </div>
-
-                {/* Element symbol */}
-                <span
-                  className={`font-extrabold tracking-[-0.03em] leading-none text-[clamp(28px,4.5vw,52px)] ${
-                    isAi ? "italic text-accent" : "text-ink"
-                  } group-hover:text-paper transition-colors duration-200`}
-                >
-                  {t.abbr}
-                </span>
-
-                {/* Full name */}
-                <span className="text-[11px] md:text-xs font-medium text-ink/60 group-hover:text-white/90 transition-colors duration-200 leading-tight">
-                  {t.name}
-                </span>
+                <CodeLine line={line} num={i + 1} />
               </motion.div>
-            );
-          })}
+            ))}
 
-          {/* Closing cell — the honest one */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: focus ? 0.18 : 1 } : {}}
-            transition={{ opacity: { duration: 0.3 }, default: { delay: 0.25 + tools.length * 0.03 } }}
-            className="relative aspect-square border-r border-b border-ink/15 p-3 md:p-4 flex flex-col justify-between bg-ink/[0.03]"
-          >
-            <span className="font-mono text-[10px] text-ink/35">
-              {String(tools.length + 1).padStart(2, "0")}
-            </span>
-            <span className="font-extrabold italic tracking-[-0.03em] leading-none text-[clamp(28px,4.5vw,52px)] text-ink/20">
-              ?
-            </span>
-            <span className="text-[11px] md:text-xs font-medium italic text-ink/45 leading-tight">
-              Whatever the job needs next
-            </span>
-          </motion.div>
-        </div>
+            {/* Blinking cursor on the last line */}
+            <div className="flex items-baseline px-4 md:px-6 py-[3px] font-mono text-[12.5px] md:text-[13.5px]">
+              <span className="w-8 md:w-10 shrink-0 text-right pr-4 select-none text-[11px] text-paper/20">
+                {String(lines.length + 1).padStart(2, "0")}
+              </span>
+              <motion.span
+                animate={{ opacity: [1, 1, 0, 0] }}
+                transition={{ repeat: Infinity, duration: 1.1, times: [0, 0.5, 0.5, 1] }}
+                className="inline-block w-[7px] h-[15px] bg-accent-soft translate-y-[2px]"
+              />
+            </div>
+          </div>
+
+          {/* Status bar */}
+          <div className="flex items-center justify-between px-4 md:px-6 py-2.5 border-t border-paper/10 font-mono text-[10px] tracking-[0.08em] text-paper/40">
+            <span>19 deps · 0 vulnerabilities</span>
+            <span className="text-accent-soft">judgment: human</span>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
