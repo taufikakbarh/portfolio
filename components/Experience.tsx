@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import SectionHeader from "./SectionHeader";
 
 const experiences = [
   {
@@ -10,7 +11,7 @@ const experiences = [
     period: "Jul 2024 — Present",
     current: true,
     description:
-      "Working with clients globally on high-impact frontend projects — from greenfield builds to legacy system modernization.",
+      "Working with clients globally — greenfield builds to legacy rescues, shipped solo at team speed with AI in the loop end to end.",
   },
   {
     role: "Technical Expert",
@@ -94,13 +95,10 @@ export default function Experience() {
       style={{ height: sectionHeight }}
       className="relative"
     >
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/8 to-transparent" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
 
       {/* Pinned viewport */}
-      <div ref={pinRef} className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
-        {/* Soft background glow */}
-        <div className="absolute -left-20 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-purple-200/30 blur-[120px] pointer-events-none" />
-
+      <div ref={pinRef} className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center bg-paper">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -108,22 +106,22 @@ export default function Experience() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="px-6 md:px-12 mb-10 md:mb-14 relative"
         >
-          <span className="font-mono text-[10px] tracking-[0.22em] text-black/40 uppercase block mb-4">
-            04 / Experience
-          </span>
           <div className="flex items-end justify-between gap-6 flex-wrap">
-            <h2 className="text-4xl md:text-5xl font-bold text-[#0a0a0a]">
-              10+ Years in the <span className="gradient-text">Field.</span>
-            </h2>
+            <SectionHeader
+              label="06 / Experience"
+              title="Ten years in"
+              accent="the field."
+              isInView={isInView}
+            />
             <motion.span
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="font-mono text-[11px] text-black/40 flex items-center gap-2 pb-1"
+              className="font-mono text-[11px] text-ink/40 flex items-center gap-2 pb-1"
             >
               Scroll to explore
               <motion.span
-                className="text-purple-500"
+                className="text-accent"
                 animate={{ x: [0, 4, 0] }}
                 transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
               >
@@ -151,8 +149,8 @@ export default function Experience() {
               }}
               className={`relative shrink-0 w-[80vw] sm:w-[360px] lg:w-[400px] h-[400px] md:h-[440px] rounded-2xl p-7 md:p-9 flex flex-col justify-between overflow-hidden ${
                 exp.current
-                  ? "bg-[#0a0a0a] text-white"
-                  : "bg-white border border-black/10 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.25)]"
+                  ? "bg-ink text-paper"
+                  : "bg-white/60 border border-ink/10 shadow-[0_12px_40px_-24px_rgba(10,10,10,0.25)]"
               }`}
             >
               {/* Oversized index */}
@@ -173,8 +171,8 @@ export default function Experience() {
                   {exp.period}
                 </span>
                 {exp.current && (
-                  <span className="font-mono text-[10px] text-amber-300 border border-amber-300/30 px-2 py-0.5 rounded-full flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                  <span className="font-mono text-[10px] text-accent-soft border border-accent-soft/40 px-2 py-0.5 rounded-full flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-soft animate-pulse" />
                     Current
                   </span>
                 )}
@@ -183,15 +181,15 @@ export default function Experience() {
               {/* Middle: role + company */}
               <div className="relative">
                 <h3
-                  className={`text-2xl md:text-[28px] font-semibold leading-tight tracking-tight ${
-                    exp.current ? "text-white" : "text-[#0a0a0a]"
+                  className={`text-2xl md:text-[28px] font-bold leading-tight tracking-tight ${
+                    exp.current ? "text-paper" : "text-ink"
                   }`}
                 >
                   {exp.role}
                 </h3>
                 <p
                   className={`text-sm font-mono mt-2 ${
-                    exp.current ? "text-purple-300" : "text-purple-600/80"
+                    exp.current ? "text-accent-soft" : "text-accent/80"
                   }`}
                 >
                   {exp.company}
@@ -212,10 +210,10 @@ export default function Experience() {
 
         {/* Scroll progress bar */}
         <div className="px-6 md:px-12 mt-10 md:mt-14 relative">
-          <div className="h-px w-full max-w-[240px] bg-black/10 relative overflow-hidden rounded-full">
+          <div className="h-px w-full max-w-[240px] bg-ink/10 relative overflow-hidden rounded-full">
             <motion.div
               style={{ width: progress }}
-              className="absolute inset-y-0 left-0 bg-purple-500"
+              className="absolute inset-y-0 left-0 bg-accent"
             />
           </div>
         </div>

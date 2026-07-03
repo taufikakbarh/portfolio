@@ -2,11 +2,16 @@
 
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState } from "react";
+import SectionHeader from "./SectionHeader";
 
 const faqs = [
   {
+    q: "You use AI — so what am I actually paying for?",
+    a: "The judgment. AI writes a first draft fast; it doesn't know your users, your constraints, or when 'works' isn't 'good'. You're paying for ten years of knowing the difference — plus the speed that comes from not pretending it's 2019. You get senior-level decisions delivered at AI-era pace.",
+  },
+  {
     q: "What kind of projects do you take on?",
-    a: "I work best on product-focused frontend projects that require both execution and strategic thinking — new web apps, frontend architecture overhauls, CMS platform builds, and design-system-to-code work. I prefer projects where code quality and long-term maintainability matter, not just shipping fast.",
+    a: "Product-focused work that needs both execution and thinking — new web apps, frontend architecture overhauls, CMS platforms, design-system-to-code. I'm at my best when quality and long-term maintainability matter, not just shipping fast.",
   },
   {
     q: "Are you available for remote work?",
@@ -30,19 +35,19 @@ function FAQItem({ faq, index, isInView }: { faq: typeof faqs[0]; index: number;
       initial={{ opacity: 0, y: 20 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ delay: 0.15 + index * 0.08, duration: 0.6 }}
-      className="border-b border-black/10"
+      className="border-b border-ink/10"
     >
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between py-6 text-left group"
       >
-        <span className="text-base md:text-lg text-black/80 group-hover:text-black transition-colors pr-6 font-medium">
+        <span className="text-base md:text-lg text-ink/80 group-hover:text-ink transition-colors pr-6 font-medium">
           {faq.q}
         </span>
         <motion.span
           animate={{ rotate: open ? 45 : 0 }}
           transition={{ duration: 0.2 }}
-          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-black/20 text-black/50 text-lg leading-none"
+          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-ink/20 text-ink/50 group-hover:border-accent group-hover:text-accent transition-colors text-lg leading-none"
         >
           +
         </motion.span>
@@ -57,7 +62,7 @@ function FAQItem({ faq, index, isInView }: { faq: typeof faqs[0]; index: number;
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <p className="pb-6 text-black/55 text-sm md:text-base leading-relaxed max-w-2xl">
+            <p className="pb-6 text-ink/55 text-sm md:text-base leading-relaxed max-w-2xl">
               {faq.a}
             </p>
           </motion.div>
@@ -85,35 +90,28 @@ export default function FAQ() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section id="faq" ref={ref} className="py-24 md:py-36 relative">
+    <section id="faq" ref={ref} className="py-24 md:py-36 relative bg-paper">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/8 to-transparent" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
         <div className="grid md:grid-cols-12 gap-12 md:gap-16">
           {/* Left */}
           <div className="md:col-span-4">
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.5 }}
-              className="font-mono text-[10px] tracking-[0.22em] text-black/40 uppercase block mb-4"
-            >
-              05 / FAQ
-            </motion.span>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.1, duration: 0.6 }}
-              className="text-4xl md:text-5xl font-bold text-[#0a0a0a]"
-            >
-              Common
-              <br />
-              <span className="gradient-text">Questions.</span>
-            </motion.h2>
+            <SectionHeader
+              label="07 / FAQ"
+              title={
+                <>
+                  Fair
+                  <br />
+                </>
+              }
+              accent="questions."
+              isInView={isInView}
+            />
           </div>
 
           {/* Right — accordion */}

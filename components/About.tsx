@@ -5,11 +5,11 @@ import { useRef } from "react";
 import RevealWords, { type Segment } from "./RevealWords";
 
 const aboutSegments: Segment[] = [
-  { text: "I'm Taufik — I believe frontend engineering is not just about" },
-  { text: "shipping features but also about crafting —", dim: true },
-  { text: "scalable systems," },
-  { text: "clean developer experiences, and —", dim: true },
-  { text: "code that teams can actually own long-term." },
+  { text: "I'm Taufik. Ten years in, I've learned the hard part was never" },
+  { text: "typing the code —", dim: true },
+  { text: "it's knowing what to build," },
+  { text: "what to refuse, and —", dim: true },
+  { text: "when it's actually done." },
 ];
 
 export default function About() {
@@ -17,8 +17,8 @@ export default function About() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section id="about" ref={ref} className="py-28 md:py-40 relative">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/8 to-transparent" />
+    <section id="about" ref={ref} className="py-28 md:py-40 relative bg-paper">
+      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
 
@@ -29,38 +29,37 @@ export default function About() {
           transition={{ duration: 0.5 }}
           className="flex items-center gap-3 mb-14"
         >
-          <span className="font-mono text-[10px] tracking-[0.22em] text-black/40 uppercase">01 / About</span>
-          <span className="h-px flex-1 max-w-[48px] bg-black/10" />
+          <span className="meta">01 / About</span>
+          <span className="h-px flex-1 max-w-[48px] bg-ink/10" />
         </motion.div>
 
-        {/* Editorial headline — words fill in on scroll (Oxaley style) */}
+        {/* Editorial headline — words fill in on scroll */}
         <div className="max-w-5xl">
           <RevealWords
             segments={aboutSegments}
-            className="text-[clamp(22px,3.5vw,44px)] font-medium leading-[1.35] tracking-tight"
+            className="text-[clamp(23px,3.6vw,46px)] font-semibold leading-[1.3] tracking-tight"
           />
         </div>
 
-        {/* Learn more + stats row */}
+        {/* Bio + stats row */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.3, duration: 0.7 }}
           className="mt-14 flex flex-col md:flex-row md:items-end md:justify-between gap-10"
         >
-          {/* Short bio */}
           <div className="max-w-md">
-            <p className="text-black/50 text-sm leading-relaxed">
-              10+ years building web apps, CMS platforms, and frontend
-              architecture. I&apos;ve led teams, defined code standards, and
-              shipped products used by millions. Currently open to freelance
-              projects and full-time remote roles.
+            <p className="text-ink/55 text-[15px] leading-relaxed">
+              A decade of web apps, CMS platforms, and frontend architecture —
+              leading teams, setting standards, shipping to millions. These
+              days AI handles the typing speed. I handle everything that makes
+              it worth shipping. Open to freelance and full-time remote.
             </p>
             <a
-              href="#services"
-              className="inline-flex items-center gap-2 mt-6 text-sm text-black/50 hover:text-black transition-colors group"
+              href="#ai"
+              className="inline-flex items-center gap-2 mt-6 text-sm text-ink/55 hover:text-accent transition-colors group"
             >
-              <span>See what I do</span>
+              <span>How I actually work</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </a>
           </div>
@@ -77,10 +76,12 @@ export default function About() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: 0.35 + i * 0.08 }}
-                className="flex flex-col gap-1"
+                className="flex flex-col gap-1.5"
               >
-                <span className="text-4xl font-bold gradient-text leading-none">{s.value}</span>
-                <span className="font-mono text-[11px] text-black/40 uppercase tracking-widest">{s.label}</span>
+                <span className="font-extrabold italic text-4xl md:text-5xl text-accent leading-none tracking-tight">
+                  {s.value}
+                </span>
+                <span className="meta">{s.label}</span>
               </motion.div>
             ))}
           </div>

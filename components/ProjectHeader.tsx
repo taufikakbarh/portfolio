@@ -20,33 +20,33 @@ export default function ProjectHeader() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? "bg-white/80 backdrop-blur-md" : "bg-transparent"
+        scrolled ? "bg-paper/85 backdrop-blur-md" : "bg-transparent"
       }`}
     >
-      {/* Soft fading underline */}
+      {/* Hairline underline */}
       <div
-        className={`absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent transition-opacity duration-500 ${
+        className={`absolute bottom-0 left-0 right-0 h-px bg-ink/10 transition-opacity duration-500 ${
           scrolled ? "opacity-100" : "opacity-0"
         }`}
       />
       <div className="max-w-8xl mx-auto px-6 md:px-12 h-16 flex items-center justify-between">
         <Link
           href="/"
-          className="text-xl font-bold tracking-tight text-black/90 hover:text-black transition-colors leading-none"
+          className="text-xl font-bold tracking-tight text-ink transition-colors leading-none"
         >
-          T<span className="italic text-purple-600">A</span>H
+          T<span className="italic text-accent">A</span>H
         </Link>
 
         <nav className="flex items-center gap-5 sm:gap-8">
           <Link
             href="/#work"
-            className="text-sm text-black/50 hover:text-black transition-colors tracking-wide"
+            className="text-sm text-ink/50 hover:text-ink transition-colors tracking-wide"
           >
             All Work
           </Link>
           <a
             href="#contact"
-            className="text-sm border border-purple-600/50 text-purple-700 hover:bg-purple-600/10 px-4 py-1.5 rounded-full transition-all duration-200"
+            className="text-sm border border-accent/50 text-accent hover:bg-accent hover:text-white px-4 py-1.5 rounded-full transition-all duration-200"
           >
             Contact
           </a>

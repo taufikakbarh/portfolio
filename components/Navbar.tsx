@@ -6,8 +6,9 @@ import Magnetic from "./Magnetic";
 
 const links = [
   { label: "About", href: "#about" },
+  { label: "Method", href: "#ai" },
+  { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
-  { label: "Stack", href: "#stack" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
@@ -29,21 +30,21 @@ export default function Navbar() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled ? "bg-white/80 backdrop-blur-md" : "bg-transparent"
+          scrolled ? "bg-paper/85 backdrop-blur-md" : "bg-transparent"
         }`}
       >
-        {/* Soft fading underline */}
+        {/* Hairline underline */}
         <div
-          className={`absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent transition-opacity duration-500 ${
+          className={`absolute bottom-0 left-0 right-0 h-px bg-ink/10 transition-opacity duration-500 ${
             scrolled ? "opacity-100" : "opacity-0"
           }`}
         />
         <div className="max-w-8xl mx-auto px-6 md:px-12 h-16 flex items-center justify-between">
           <a
             href="#"
-            className="text-xl font-bold tracking-tight text-black/90 hover:text-black transition-colors leading-none"
+            className="text-xl font-bold tracking-tight text-ink hover:text-ink transition-colors leading-none"
           >
-            T<span className="italic text-purple-600">A</span>H
+            T<span className="italic text-accent">A</span>H
           </a>
 
           {/* Desktop nav */}
@@ -52,7 +53,7 @@ export default function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm text-black/50 hover:text-black transition-colors tracking-wide"
+                className="text-sm text-ink/50 hover:text-ink transition-colors tracking-wide"
               >
                 {link.label}
               </a>
@@ -60,9 +61,9 @@ export default function Navbar() {
             <Magnetic className="inline-block">
               <a
                 href="#contact"
-                className="inline-block text-sm border border-purple-600/50 text-purple-700 hover:bg-purple-600/10 px-4 py-1.5 rounded-full transition-all duration-200"
+                className="inline-block text-sm border border-accent/50 text-accent hover:bg-accent hover:text-white px-4 py-1.5 rounded-full transition-all duration-200"
               >
-                Hire Me
+                Hire me
               </a>
             </Magnetic>
           </nav>
@@ -73,9 +74,9 @@ export default function Navbar() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
-            <span className={`block h-px w-6 bg-black/70 transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`block h-px w-6 bg-black/70 transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`} />
-            <span className={`block h-px w-6 bg-black/70 transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+            <span className={`block h-px w-6 bg-ink/70 transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+            <span className={`block h-px w-6 bg-ink/70 transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`} />
+            <span className={`block h-px w-6 bg-ink/70 transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
           </button>
         </div>
       </motion.header>
@@ -88,7 +89,7 @@ export default function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="fixed inset-0 z-40 bg-white flex flex-col items-center justify-center gap-8"
+            className="fixed inset-0 z-40 bg-paper flex flex-col items-center justify-center gap-8"
           >
             {links.map((link, i) => (
               <motion.a
@@ -98,7 +99,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.07 }}
-                className="text-3xl font-medium text-black/80 hover:text-black transition-colors"
+                className="text-3xl text-ink/80 hover:italic hover:text-accent transition-colors"
               >
                 {link.label}
               </motion.a>

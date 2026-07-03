@@ -39,7 +39,7 @@ export default function ProjectDetail({
   ];
 
   return (
-    <main className="bg-white min-h-screen">
+    <main className="bg-paper min-h-screen">
       <SmoothScroll />
 
       {/* ── Fixed top bar (matches home Navbar) ── */}
@@ -66,7 +66,7 @@ export default function ProjectDetail({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.35 }}
-            className="font-mono text-sm text-purple-600/70"
+            className="font-mono text-sm text-accent/70"
           >
             {project.id}
           </motion.span>
@@ -81,7 +81,7 @@ export default function ProjectDetail({
         </div>
 
         {/* Masked title reveal */}
-        <h1 className="text-[clamp(44px,11vw,160px)] font-extrabold leading-[0.9] tracking-[-0.045em] text-[#0a0a0a]">
+        <h1 className="font-extrabold text-[clamp(44px,11vw,160px)] leading-[0.9] tracking-[-0.045em] text-ink">
           <span className="block overflow-hidden py-[0.16em] -my-[0.16em]">
             <motion.span
               initial={{ y: "115%" }}
@@ -144,7 +144,7 @@ export default function ProjectDetail({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, ease }}
-            className="text-[clamp(20px,2.4vw,30px)] font-medium leading-[1.45] tracking-tight text-[#0a0a0a]"
+            className="text-[clamp(20px,2.4vw,30px)] leading-[1.45] tracking-tight text-ink"
           >
             {project.overview}
           </motion.p>
@@ -154,7 +154,7 @@ export default function ProjectDetail({
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-10 bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium px-6 py-3 rounded-full transition-all duration-200 group"
+              className="inline-flex items-center gap-2 mt-10 bg-ink hover:bg-accent text-white text-sm font-medium px-6 py-3 rounded-full transition-all duration-200 group"
             >
               Visit Live Site
               <span className="transition-transform duration-200 group-hover:translate-x-1">↗</span>
@@ -175,7 +175,7 @@ export default function ProjectDetail({
                 <dt className="font-mono text-[10px] tracking-[0.2em] text-black/40 uppercase mb-2">
                   {m.label}
                 </dt>
-                <dd className="text-[#0a0a0a] text-[15px] leading-relaxed">{m.value}</dd>
+                <dd className="text-ink text-[15px] leading-relaxed">{m.value}</dd>
               </motion.div>
             ))}
           </dl>
@@ -224,7 +224,7 @@ export default function ProjectDetail({
             <span className="font-mono text-[10px] tracking-[0.25em] text-white/50 uppercase block mb-6">
               Next Project
             </span>
-            <h2 className="text-[clamp(40px,9vw,128px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white">
+            <h2 className="font-extrabold text-[clamp(40px,9vw,128px)] leading-[0.95] tracking-[-0.04em] text-white">
               {next.title}
             </h2>
             <span className="inline-flex items-center gap-2 mt-8 font-mono text-xs tracking-[0.18em] uppercase text-white/70 group-hover:text-white transition-colors">

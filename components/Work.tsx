@@ -6,43 +6,31 @@ import Link from "next/link";
 import { useRef } from "react";
 import { projects, type Project } from "@/lib/projects";
 import ClipReveal from "./ClipReveal";
+import SectionHeader from "./SectionHeader";
 
 export default function Work() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section id="work" ref={ref} className="py-24 md:py-36 relative">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/8 to-transparent" />
-
+    <section id="work" ref={ref} className="py-24 md:py-36 relative bg-paper">
       <div className="max-w-8xl mx-auto px-6 md:px-12">
         {/* Header row */}
         <div className="flex items-end justify-between mb-10 md:mb-14">
-          <div>
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              className="font-mono text-[10px] tracking-[0.22em] text-black/40 uppercase block mb-3"
-            >
-              Best Work
-            </motion.span>
-            <motion.h2
-              initial={{ opacity: 0, y: 18 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.1, duration: 0.6 }}
-              className="text-4xl md:text-5xl font-bold text-[#0a0a0a]"
-            >
-              Selected <span className="gradient-text">Projects.</span>
-            </motion.h2>
-          </div>
+          <SectionHeader
+            label="03 / Work"
+            title="Things I've"
+            accent="shipped."
+            isInView={isInView}
+          />
           <motion.a
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}
             transition={{ delay: 0.2 }}
             href="#contact"
-            className="hidden md:flex items-center gap-2 text-sm text-black/40 hover:text-black/80 transition-colors font-mono"
+            className="hidden md:flex items-center gap-2 text-sm text-ink/40 hover:text-accent transition-colors font-mono"
           >
-            See More <span>→</span>
+            Yours next? <span>→</span>
           </motion.a>
         </div>
 
