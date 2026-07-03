@@ -32,7 +32,7 @@ const HERO_SOURCE = `<section class="hero bg-paper">
 
   <nav class="cta-row">
     <Magnetic><a href="#work">See the work →</a></Magnetic>
-    <Magnetic><a href="#contact">Say hello</a></Magnetic>
+    <Magnetic><a href="mailto:me">Say hello</a></Magnetic>
   </nav>
 
   <ThumbnailStrip projects={["rumkraf", "alprido", "lot-quest"]} />
@@ -228,7 +228,7 @@ export default function Hero() {
             </Magnetic>
             <Magnetic className="inline-block">
               <a
-                href="#contact"
+                href="mailto:workwithtoph@gmail.com"
                 className="inline-flex items-center gap-2 border border-ink/20 hover:border-ink text-ink/60 hover:text-ink text-sm font-medium px-6 py-3 rounded-full transition-colors duration-200"
               >
                 Say hello
