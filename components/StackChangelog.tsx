@@ -28,7 +28,7 @@ const releases: {
       { tag: "feat", text: "first production code, agency pace" },
       { tag: "fix", text: "learned the hard way that IE11 exists" },
     ],
-    adds: ["HTML/CSS", "jQuery", "SASS"],
+    adds: ["HTML/CSS", "jQuery", "SASS", "Gulp", "Grunt", "Bower"],
   },
   {
     version: "v3.0",
@@ -52,6 +52,16 @@ const releases: {
     adds: ["React", "TypeScript", "Node.js"],
   },
   {
+    version: "v5.1",
+    year: "2019",
+    title: "The design minor",
+    notes: [
+      { tag: "feat", text: "started designing it, not just building it" },
+      { tag: "feat", text: "reviewing designs as a lead — so I learned the craft" },
+    ],
+    adds: ["Figma", "Sketch", "Photoshop"],
+  },
+  {
     version: "v7.0",
     year: "2019",
     title: "The leadership patch",
@@ -59,7 +69,7 @@ const releases: {
       { tag: "feat", text: "led a team — shipping through others" },
       { tag: "feat", text: "code standards, reviews, mentoring" },
     ],
-    adds: ["Architecture", "Design Systems", "Figma"],
+    adds: ["Architecture", "Design Systems"],
   },
   {
     version: "v9.0",
@@ -67,19 +77,20 @@ const releases: {
     title: "Full-stack expansion",
     notes: [
       { tag: "feat", text: "the backend stopped being someone else's job" },
+      { tag: "feat", text: "copilot arrives — first AI in the editor" },
       { tag: "refactor", text: "one person, both ends of the stack" },
     ],
-    adds: ["Next.js", "Supabase", "Firebase", "AWS", "Tailwind"],
+    adds: ["Next.js", "Supabase", "Firebase", "AWS", "Tailwind", "Copilot"],
   },
   {
     version: "v10.0",
     year: "2026",
     title: "AI-augmented",
     notes: [
-      { tag: "feat", text: "ai in the loop — idea to production, solo, at team speed" },
+      { tag: "feat", text: "from autocomplete to agents — ai in the loop, idea to production" },
       { tag: "BREAKING", text: "judgment now required. not auto-installed" },
     ],
-    adds: ["Claude Code", "Cursor", "Copilot"],
+    adds: ["Claude Code", "Codex", "ChatGPT"],
     removes: ["Typing speed as a metric"],
     current: true,
   },

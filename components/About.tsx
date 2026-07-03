@@ -80,9 +80,10 @@ export default function About() {
           <div className="max-w-md">
             <p className="text-ink/55 text-[15px] leading-relaxed">
               A decade of web apps, CMS platforms, and frontend architecture —
-              leading teams, setting standards, shipping to millions. These
-              days AI handles the typing speed. I handle everything that makes
-              it worth shipping. Open to freelance and full-time remote.
+              leading teams, setting standards, shipping products people rely
+              on daily. These days AI handles the typing speed. I handle
+              everything that makes it worth shipping. Open to freelance and
+              full-time remote.
             </p>
             <a
               href="#ai"
