@@ -3,6 +3,7 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState } from "react";
 import SectionHeader from "./SectionHeader";
+import SectionMark from "./SectionMark";
 
 const faqs = [
   {
@@ -98,7 +99,7 @@ export default function FAQ() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
+      <SectionMark />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
         <div className="grid md:grid-cols-12 gap-12 md:gap-16">

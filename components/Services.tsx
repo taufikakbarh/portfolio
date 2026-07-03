@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import SectionHeader from "./SectionHeader";
+import SectionMark from "./SectionMark";
 
 /**
  * Services as source — an ink editor panel rendering `services.ts`.
@@ -92,7 +93,7 @@ export default function Services() {
 
   return (
     <section id="services" ref={ref} className="py-24 md:py-36 relative bg-paper">
-      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
+      <SectionMark />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
         {/* Header */}

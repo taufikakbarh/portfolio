@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import SectionHeader from "./SectionHeader";
+import SectionMark from "./SectionMark";
 
 const experiences = [
   {
@@ -95,10 +96,9 @@ export default function Experience() {
       style={{ height: sectionHeight }}
       className="relative"
     >
-      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
-
       {/* Pinned viewport */}
       <div ref={pinRef} className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center bg-paper">
+        <SectionMark />
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}

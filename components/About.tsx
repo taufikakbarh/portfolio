@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import RevealWords, { type Segment } from "./RevealWords";
+import SectionMark from "./SectionMark";
 
 const aboutSegments: Segment[] = [
   { text: "I'm Taufik. Ten years in, I've learned the hard part was never" },
@@ -18,7 +19,7 @@ export default function About() {
 
   return (
     <section id="about" ref={ref} className="py-28 md:py-40 relative bg-paper">
-      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
+      <SectionMark />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
 

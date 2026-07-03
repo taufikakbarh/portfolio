@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import SectionHeader from "./SectionHeader";
+import SectionMark from "./SectionMark";
 
 /**
  * The changelog — the stack as semver releases of one engineer, strung
@@ -103,7 +104,7 @@ export default function StackChangelog() {
 
   return (
     <section id="stack" ref={ref} className="py-24 md:py-32 relative bg-paper">
-      <div className="absolute top-0 left-0 right-0 h-px bg-ink/10" />
+      <SectionMark />
 
       <div className="max-w-8xl mx-auto px-6 md:px-12">
         {/* Header */}

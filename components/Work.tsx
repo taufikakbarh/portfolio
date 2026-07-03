@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { projects, type Project } from "@/lib/projects";
 import ClipReveal from "./ClipReveal";
 import SectionHeader from "./SectionHeader";
+import SectionMark from "./SectionMark";
 
 export default function Work() {
   const ref = useRef(null);
@@ -14,6 +15,7 @@ export default function Work() {
 
   return (
     <section id="work" ref={ref} className="py-24 md:py-36 relative bg-paper">
+      <SectionMark />
       <div className="max-w-8xl mx-auto px-6 md:px-12">
         {/* Header row */}
         <div className="flex items-end justify-between mb-10 md:mb-14">
