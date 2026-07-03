@@ -7,7 +7,7 @@ import Workflow from "@/components/Workflow";
 import Work from "@/components/Work";
 import Services from "@/components/Services";
 import StackChangelog from "@/components/StackChangelog";
-import Experience from "@/components/Experience";
+import ExperienceStack from "@/components/ExperienceStack";
 import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
 
@@ -23,7 +23,7 @@ export default function Home() {
         <Work />
         <Services />
         <StackChangelog />
-        <Experience />
+        <ExperienceStack />
         <FAQ />
         <Contact />
       </main>
