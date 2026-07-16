@@ -61,6 +61,11 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.ogDescription,
   },
+  verification: {
+    other: {
+      "facebook-domain-verification": "gup32szyvnlkdgsdnc6353d6arxcns",
+    },
+  },
   robots: {
     index: true,
     follow: true,
